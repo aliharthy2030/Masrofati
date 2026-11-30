@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -9,7 +11,7 @@ plugins {
 
 // التوقيع يُقرأ من متغيرات البيئة (أسرار CI) أو من ملف keystore.properties المحلي غير المرفوع.
 val keystorePropsFile = rootProject.file("keystore.properties")
-val keystoreProps = java.util.Properties().apply {
+val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
 }
 fun signingValue(key: String): String? = System.getenv(key) ?: keystoreProps.getProperty(key)
