@@ -18,6 +18,12 @@ fun signingValue(key: String): String? = System.getenv(key) ?: keystoreProps.get
 val releaseStoreFile = signingValue("SIGNING_STORE_FILE")
 
 android {
+    lint {
+        // اطبع تقرير الفحص كاملًا في سجل البناء ليسهل تتبّع أي خطأ.
+        textReport = true
+        textOutput = file("stdout")
+    }
+
     namespace = "sa.harithi.masrofati"
     compileSdk { version = release(libs.versions.compileSdk.get().toInt()) }
 

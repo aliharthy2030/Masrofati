@@ -15,7 +15,7 @@ import sa.harithi.masrofati.core.common.Money
 /** لغة الواجهة الحالية (تتبع «لغة التطبيق» في إعدادات أندرويد 13+). */
 @Composable
 @ReadOnlyComposable
-fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
 /** «١٢٥ ر.س» أو «SAR 125». */
 @Composable
