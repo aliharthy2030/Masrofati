@@ -132,7 +132,7 @@ class FileBackupRepository @Inject constructor(
             ?: res.getString(R.string.cat_loans)
 
         val sb = StringBuilder()
-        sb.append('﻿') // BOM ليعرض Excel العربية بشكل صحيح
+        sb.append(0xFEFF.toChar()) // BOM ليعرض Excel العربية بشكل صحيح
         sb.appendCsvRow(
             res.getString(R.string.csv_date),
             res.getString(R.string.csv_category),
