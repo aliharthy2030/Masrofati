@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: استبعد أي ملف يحمل أسرارًا (رموز دخول، مفاتيح) من النسخ الاحتياطي والنقل بين الأجهزة. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+        <exclude domain="file" path="datastore/secure.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+        <exclude domain="file" path="datastore/secure.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

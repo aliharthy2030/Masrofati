@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Symbols (Outlined 400) — Apache 2.0 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960" android:autoMirrored="true">
+    <group android:translateY="960">
+        <path android:fillColor="#FF000000" android:pathData="m304-82-56-57 343-343-343-343 56-57 400 400L304-82Z" />
+    </group>
+</vector>

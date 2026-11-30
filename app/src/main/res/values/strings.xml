@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- اللغة الافتراضية للتطبيق: العربية (انظر res/resources.properties). -->
+<resources>
+    <string name="app_name">مصروفاتي</string>
+
+    <!-- عام -->
+    <string name="amount_sar">%1$s ر.س</string>
+    <string name="currency_short">ر.س</string>
+    <string name="percent_value">%1$s٪</string>
+    <string name="total_value">المجموع: %1$s</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="close">إغلاق</string>
+    <string name="ok">موافق</string>
+    <string name="delete">حذف</string>
+    <string name="edit">تعديل</string>
+    <string name="back">رجوع</string>
+    <string name="undo">تراجع</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="preview">معاينة:</string>
+    <string name="today">اليوم</string>
+    <string name="yesterday">أمس</string>
+    <string name="pick_date">تاريخ آخر</string>
+    <string name="not_set">غير محددة</string>
+    <string name="remaining">المتبقي</string>
+    <string name="error_title">تعذّر عرض البيانات</string>
+    <string name="error_generic">حدث خطأ غير متوقع. حاول مرة أخرى.</string>
+    <string name="not_found_title">العنصر غير موجود</string>
+    <string name="not_found_message">ربما حُذف من شاشة أخرى.</string>
+    <string name="period_previous">الشهر السابق</string>
+    <string name="period_next">الشهر التالي</string>
+    <string name="period_range">%1$s – %2$s</string>
+
+    <!-- التبويبات -->
+    <string name="tab_home">الرئيسية</string>
+    <string name="tab_history">السجل</string>
+    <string name="tab_reports">التقارير</string>
+    <string name="tab_loans">السلف</string>
+
+    <!-- الرئيسية -->
+    <string name="home_spent_in">إنفاقك في %1$s</string>
+    <string name="home_today_spent">اليوم: %1$s</string>
+    <string name="home_set_budget">حدّد ميزانية شهرية لمتابعة إنفاقك</string>
+    <string name="home_top_categories">أكثر التصنيفات إنفاقًا</string>
+    <string name="home_recent">آخر العمليات</string>
+    <string name="home_loans_outstanding">سلف لم تُسترد بعد</string>
+    <string name="home_empty_title">ابدأ بتسجيل أول مصروف</string>
+    <string name="home_empty_message">سجّل أي مبلغ تنفقه في ثوانٍ، وسيظهر لك هنا ملخص شهرك وتحليل ذكي لإنفاقك.</string>
+    <string name="show_all">عرض الكل</string>
+    <string name="show_reports">التقارير</string>
+    <string name="settings_open">فتح الإعدادات</string>
+    <string name="budget_remaining_of">المتبقي %1$s من %2$s</string>
+    <string name="budget_over_by">تجاوزت الميزانية بـ %1$s (الميزانية %2$s)</string>
+    <string name="budget_daily_allowance">يمكنك إنفاق %1$s يوميًا حتى نهاية الشهر</string>
+    <string name="budget_short">ميزانية %1$s</string>
+
+    <!-- الملاحظات الذكية -->
+    <string name="insights_title">ملاحظات ذكية</string>
+    <string name="insight_overall_over">تجاوزت ميزانيتك الشهرية بـ %1$s</string>
+    <string name="insight_category_over">تجاوزت ميزانية «%1$s» بـ %2$s</string>
+    <string name="insight_category_near">استهلكت %2$s من ميزانية «%1$s»</string>
+    <string name="insight_pace_up">إنفاقك أعلى بـ %1$s من الفترة نفسها في الشهر الماضي</string>
+    <string name="insight_pace_down">أحسنت! إنفاقك أقل بـ %1$s من الفترة نفسها في الشهر الماضي</string>
+    <string name="insight_top_category">«%1$s» يمثّل %2$s من إنفاقك هذا الشهر</string>
+    <string name="insight_no_spending_today">لا مصروفات اليوم حتى الآن</string>
+
+    <!-- الإضافة والتعديل -->
+    <string name="add_expense">إضافة مصروف</string>
+    <string name="edit_expense">تعديل المصروف</string>
+    <string name="add_loan">سلفة جديدة</string>
+    <string name="amount">المبلغ</string>
+    <string name="amount_error">أدخل مبلغًا صحيحًا أكبر من صفر</string>
+    <string name="category">التصنيف</string>
+    <string name="quick_hints">اختيار سريع</string>
+    <string name="note_optional">ملاحظة (اختياري)</string>
+    <string name="date">التاريخ</string>
+    <string name="loan_person">اسم الشخص</string>
+    <string name="loan_person_error">اكتب اسم من أعطيته السلفة</string>
+    <string name="delete_expense_title">حذف المصروف؟</string>
+    <string name="delete_expense_message">سيُحذف هذا المصروف نهائيًا من السجل والتقارير.</string>
+    <string name="expense_deleted">تم حذف المصروف</string>
+
+    <!-- السجل -->
+    <string name="search_hint">ابحث في الملاحظات والتصنيفات</string>
+    <string name="clear_search">مسح البحث</string>
+    <string name="clear_filters">إزالة التصفية</string>
+    <string name="no_results_title">لا نتائج مطابقة</string>
+    <string name="no_results_message">جرّب كلمة أخرى أو أزل تصفية التصنيف.</string>
+    <string name="history_empty_title">لا عمليات في هذا الشهر</string>
+    <string name="history_empty_message">المصروفات التي تسجّلها ستظهر هنا مرتبة حسب اليوم.</string>
+
+    <!-- التقارير -->
+    <string name="reports_total">الإجمالي</string>
+    <string name="reports_daily_average">المتوسط اليومي</string>
+    <string name="reports_by_category">حسب التصنيف</string>
+    <string name="reports_daily">الإنفاق اليومي</string>
+    <string name="reports_max_day">أعلى يوم إنفاقًا: %1$s بمبلغ %2$s</string>
+    <string name="reports_change_up">أعلى بـ %1$s من الشهر السابق (%2$s)</string>
+    <string name="reports_change_down">أقل بـ %1$s من الشهر السابق (%2$s)</string>
+    <string name="reports_change_same">مماثل للشهر السابق</string>
+    <string name="reports_no_previous">لا بيانات في الشهر السابق للمقارنة</string>
+    <string name="reports_empty_title">لا إنفاق في هذه الفترة</string>
+    <string name="reports_empty_message">عند تسجيل مصروفاتك ستظهر هنا الرسوم البيانية وتوزيع الإنفاق.</string>
+
+    <!-- السلف -->
+    <string name="loans_remaining_total">إجمالي المتبقي لدى الآخرين</string>
+    <string name="loans_total_lent">مجموع السلف</string>
+    <string name="loans_total_repaid">المسترد</string>
+    <string name="loans_by_person">حسب الشخص</string>
+    <string name="loans_filter_open">قائمة</string>
+    <string name="loans_filter_settled">مسددة</string>
+    <string name="loans_filter_all">الكل</string>
+    <string name="loans_none_in_filter">لا سلف في هذا القسم</string>
+    <string name="loans_empty_title">لا سلف مسجلة</string>
+    <string name="loans_empty_message">سجّل المبالغ التي تسلفها للآخرين، وتابع ما استرددته والمتبقي على كل شخص.</string>
+    <string name="loan_details">تفاصيل السلفة</string>
+    <string name="loan_amount_on_date">سلفة بتاريخ %1$s</string>
+    <string name="loan_remaining_value">المتبقي: %1$s</string>
+    <string name="loan_settled">مسددة بالكامل ✓</string>
+    <string name="loan_settled_message">تم تسجيل السداد الكامل</string>
+    <string name="add_repayment">تسجيل مبلغ مسترد</string>
+    <string name="settle_fully">تم السداد كاملًا</string>
+    <string name="repayments">المبالغ المستردة</string>
+    <string name="repayments_empty">لم يُسترد أي مبلغ بعد.</string>
+    <string name="repayment_added">تم تسجيل المبلغ المسترد</string>
+    <string name="repayment_exceeds">المبلغ أكبر من المتبقي على السلفة</string>
+    <string name="repayment_today_note">يُسجَّل بتاريخ اليوم.</string>
+    <string name="delete_repayment">حذف المبلغ المسترد</string>
+    <string name="delete_loan">حذف السلفة</string>
+    <string name="delete_loan_message">ستُحذف السلفة وكل المبالغ المستردة المسجلة لها نهائيًا.</string>
+
+    <!-- التصنيفات -->
+    <string name="categories_title">التصنيفات</string>
+    <string name="categories_hint">اضغط على أي تصنيف لتعديل اسمه وأيقونته ولونه وميزانيته وأمثلة الاختيار السريع.</string>
+    <string name="add_category">إضافة تصنيف</string>
+    <string name="edit_category">تعديل التصنيف</string>
+    <string name="category_name">اسم التصنيف</string>
+    <string name="category_hints">أمثلة للاختيار السريع</string>
+    <string name="category_hints_help">افصل بينها بفاصلة، مثل: قهوة، حلويات</string>
+    <string name="category_budget">ميزانية شهرية (اختياري)</string>
+    <string name="category_budget_help">اتركها فارغة إن لم ترد ميزانية</string>
+    <string name="category_icon">الأيقونة</string>
+    <string name="category_color">اللون</string>
+    <string name="category_loan_note">يسجّل السلف مع اسم الشخص والاسترداد</string>
+    <string name="category_system_note">هذا تصنيف أساسي لا يمكن حذفه، لكن يمكن تعديله.</string>
+    <string name="delete_category">حذف التصنيف</string>
+    <string name="delete_category_title">حذف «%1$s»؟</string>
+    <string name="delete_category_message">ستنتقل مصروفات هذا التصنيف إلى «أخرى» ولن تُحذف.</string>
+    <string name="category_deleted">تم حذف التصنيف ونقل مصروفاته إلى «أخرى»</string>
+
+    <!-- الإعدادات -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_budget_section">الميزانية والتصنيفات</string>
+    <string name="settings_monthly_budget">الميزانية الشهرية</string>
+    <string name="budget_help">اتركها فارغة لإلغاء الميزانية</string>
+    <string name="settings_month_start">بداية الشهر المالي</string>
+    <string name="settings_month_start_value">يوم %1$d من كل شهر</string>
+    <string name="settings_month_start_help">اجعلها يوم نزول الراتب (مثل 27) ليُحسب شهرك من الراتب إلى الراتب.</string>
+    <string name="settings_categories_value">إضافة وتعديل وحذف وتحديد ميزانية لكل تصنيف</string>
+    <string name="settings_data_section">بياناتك</string>
+    <string name="export_csv">تصدير إلى Excel</string>
+    <string name="export_csv_desc">ملف CSV بكل المصروفات والسلف يفتح في Excel</string>
+    <string name="export_done">تم التصدير (عدد السجلات: %1$d)</string>
+    <string name="backup">نسخة احتياطية</string>
+    <string name="backup_desc">احفظ نسخة كاملة في Drive أو أي مكان آمن</string>
+    <string name="backup_done">تم حفظ النسخة الاحتياطية (عدد السجلات: %1$d)</string>
+    <string name="restore">استعادة نسخة احتياطية</string>
+    <string name="restore_desc">استرجع بياناتك على هذا الجهاز أو جهاز جديد</string>
+    <string name="restore_warning">ستُستبدل كل البيانات الحالية في التطبيق بمحتوى النسخة الاحتياطية. يُنصح بأخذ نسخة من بياناتك الحالية أولًا.</string>
+    <string name="restore_choose_file">اختيار الملف</string>
+    <string name="restore_done">تمت الاستعادة (عدد السجلات: %1$d)</string>
+    <string name="restore_invalid">الملف ليس نسخة احتياطية صالحة من «مصروفاتي»</string>
+    <string name="file_error">تعذّر الوصول إلى الملف</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_theme_system">حسب النظام</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_dynamic_color">ألوان ديناميكية من الخلفية</string>
+    <string name="settings_language">لغة التطبيق</string>
+    <string name="settings_privacy_note">بياناتك محفوظة على جهازك فقط، ولا يتصل التطبيق بالإنترنت.</string>
+
+    <!-- التصنيفات الافتراضية -->
+    <string name="cat_groceries">المواد الغذائية</string>
+    <string name="cat_loans">السلف</string>
+    <string name="cat_restaurants">المطاعم والمقاهي</string>
+    <string name="cat_personal">المصروفات الشخصية</string>
+    <string name="cat_charity">الأعمال الخيرية</string>
+    <string name="cat_home">المنزل</string>
+    <string name="cat_car">السيارة والمواصلات</string>
+    <string name="cat_health">الصحة</string>
+    <string name="cat_travel">الترفيه والسفر</string>
+    <string name="cat_other">أخرى</string>
+
+    <string-array name="hints_groceries">
+        <item>مقاضي المنزل</item>
+        <item>خضروات</item>
+        <item>فواكه</item>
+        <item>لحوم</item>
+        <item>مياه</item>
+        <item>مخبوزات</item>
+    </string-array>
+    <string-array name="hints_loans" />
+    <string-array name="hints_restaurants">
+        <item>مطعم</item>
+        <item>وجبات سريعة</item>
+        <item>قهوة</item>
+        <item>حلويات</item>
+        <item>توصيل</item>
+    </string-array>
+    <string-array name="hints_personal">
+        <item>ملابس</item>
+        <item>عناية شخصية</item>
+        <item>حلاقة</item>
+        <item>مشتريات خاصة</item>
+    </string-array>
+    <string-array name="hints_charity">
+        <item>صدقة</item>
+        <item>تبرع</item>
+        <item>مساعدة محتاج</item>
+        <item>كفالة يتيم</item>
+        <item>مساهمة خيرية</item>
+    </string-array>
+    <string-array name="hints_home">
+        <item>كهرباء</item>
+        <item>مياه</item>
+        <item>إنترنت</item>
+        <item>صيانة</item>
+        <item>أثاث</item>
+        <item>مستلزمات منزلية</item>
+    </string-array>
+    <string-array name="hints_car">
+        <item>وقود</item>
+        <item>صيانة</item>
+        <item>قطع غيار</item>
+        <item>تأمين</item>
+        <item>مواصلات</item>
+    </string-array>
+    <string-array name="hints_health">
+        <item>أدوية</item>
+        <item>مستشفى</item>
+        <item>عيادة</item>
+        <item>فحوصات</item>
+    </string-array>
+    <string-array name="hints_travel">
+        <item>رحلة</item>
+        <item>فندق</item>
+        <item>ترفيه</item>
+        <item>أنشطة</item>
+    </string-array>
+    <string-array name="hints_other" />
+
+    <!-- CSV -->
+    <string name="csv_date">التاريخ</string>
+    <string name="csv_category">التصنيف</string>
+    <string name="csv_amount">المبلغ (ر.س)</string>
+    <string name="csv_note">الملاحظة</string>
+    <string name="csv_person">الشخص (للسلف)</string>
+    <string name="csv_repaid">المسترد</string>
+    <string name="csv_remaining">المتبقي</string>
+
+    <!-- الجمع العربي بصيغه الست -->
+    <plurals name="transactions_count">
+        <item quantity="zero">لا عمليات</item>
+        <item quantity="one">عملية واحدة</item>
+        <item quantity="two">عمليتان</item>
+        <item quantity="few">%d عمليات</item>
+        <item quantity="many">%d عملية</item>
+        <item quantity="other">%d عملية</item>
+    </plurals>
+    <plurals name="people_count">
+        <item quantity="zero">لا أحد</item>
+        <item quantity="one">لدى شخص واحد</item>
+        <item quantity="two">لدى شخصين</item>
+        <item quantity="few">لدى %d أشخاص</item>
+        <item quantity="many">لدى %d شخصًا</item>
+        <item quantity="other">لدى %d شخص</item>
+    </plurals>
+    <plurals name="repayments_count">
+        <item quantity="zero">لا دفعات</item>
+        <item quantity="one">دفعة واحدة</item>
+        <item quantity="two">دفعتان</item>
+        <item quantity="few">%d دفعات</item>
+        <item quantity="many">%d دفعة</item>
+        <item quantity="other">%d دفعة</item>
+    </plurals>
+</resources>

@@ -1,0 +1,170 @@
+package sa.harithi.masrofati.core.domain
+
+import java.time.LocalDate
+import sa.harithi.masrofati.core.common.FinancialPeriod
+import sa.harithi.masrofati.core.model.Category
+import sa.harithi.masrofati.core.model.CategoryKind
+import sa.harithi.masrofati.core.model.Expense
+import sa.harithi.masrofati.core.model.Loan
+
+/**
+ * حسابات التحليل «الذكية» دوال نقية بلا Android، فتُختبر بسهولة.
+ * السلف تُحتسب ضمن الإنفاق في الفترة التي أُعطيت فيها (مبلغ خرج من الجيب)،
+ * ويُتابَع استردادها منفصلًا في شاشة السلف.
+ */
+
+/** حركة إنفاق موحّدة: مصروف أو سلفة. */
+data class Spending(val amount: Long, val categoryId: Long, val date: LocalDate)
+
+fun buildSpending(expenses: List<Expense>, loans: List<Loan>, categories: List<Category>): List<Spending> {
+    val loanCategoryId = categories.firstOrNull { it.kind == CategoryKind.LOAN }?.id
+    val fromExpenses = expenses.map { Spending(it.amount, it.categoryId, it.date) }
+    val fromLoans = if (loanCategoryId == null) {
+        emptyList()
+    } else {
+        loans.map { Spending(it.amount, loanCategoryId, it.date) }
+    }
+    return fromExpenses + fromLoans
+}
+
+fun List<Spending>.inPeriod(period: FinancialPeriod): List<Spending> = filter { it.date in period }
+
+data class CategoryTotal(
+    val category: Category,
+    val amount: Long,
+    /** الحصة من الإجمالي بين 0 و1. */
+    val share: Float,
+)
+
+/** إجمالي كل تصنيف (الأكبر أولًا)، مع إسقاط التصنيفات الصفرية. */
+fun categoryTotals(spending: List<Spending>, categories: List<Category>): List<CategoryTotal> {
+    val total = spending.sumOf { it.amount }
+    if (total == 0L) return emptyList()
+    val byId = categories.associateBy { it.id }
+    return spending.groupBy { it.categoryId }
+        .mapNotNull { (id, items) ->
+            val category = byId[id] ?: return@mapNotNull null
+            val sum = items.sumOf { it.amount }
+            CategoryTotal(category, sum, sum.toFloat() / total)
+        }
+        .sortedByDescending { it.amount }
+}
+
+/** إجمالي كل يوم في الفترة، بترتيب الأيام. */
+fun dailyTotals(spending: List<Spending>, period: FinancialPeriod): List<Long> {
+    val sums = LongArray(period.lengthInDays)
+    spending.forEach { s ->
+        if (s.date in period) {
+            val index = (s.date.toEpochDay() - period.start.toEpochDay()).toInt()
+            sums[index] += s.amount
+        }
+    }
+    return sums.toList()
+}
+
+/** نسبة التغير المئوية؛ null إن لم يكن هناك أساس للمقارنة. */
+fun percentChange(current: Long, previous: Long): Int? {
+    if (previous <= 0L) return null
+    return Math.round((current - previous) * 100.0 / previous).toInt()
+}
+
+sealed interface Insight {
+    /** تجاوز ميزانية تصنيف. */
+    data class CategoryOverBudget(val categoryName: String, val overBy: Long) : Insight
+
+    /** اقتراب تصنيف من ميزانيته (80% فأكثر). */
+    data class CategoryNearBudget(val categoryName: String, val percent: Int) : Insight
+
+    /** تجاوز الميزانية العامة. */
+    data class OverallOverBudget(val overBy: Long) : Insight
+
+    /** أكثر تصنيف استهلاكًا وحصته. */
+    data class TopCategory(val categoryName: String, val percent: Int) : Insight
+
+    /** وتيرة الإنفاق مقارنة بالفترة نفسها من الشهر الماضي. */
+    data class PaceVsLastPeriod(val percent: Int) : Insight
+
+    /** لا إنفاق اليوم حتى الآن (تشجيع). */
+    data object NoSpendingToday : Insight
+}
+
+data class BudgetStatus(
+    val budget: Long,
+    val spent: Long,
+    val remaining: Long,
+    /** المبلغ المتاح يوميًا لما تبقى من الفترة (شاملًا اليوم). */
+    val dailyAllowance: Long,
+    val progress: Float,
+)
+
+fun budgetStatus(budget: Long, spent: Long, period: FinancialPeriod, today: LocalDate): BudgetStatus? {
+    if (budget <= 0L) return null
+    val remaining = budget - spent
+    val days = period.remainingDays(today).coerceAtLeast(1)
+    return BudgetStatus(
+        budget = budget,
+        spent = spent,
+        remaining = remaining,
+        dailyAllowance = if (remaining > 0) remaining / days else 0L,
+        progress = (spent.toFloat() / budget).coerceIn(0f, 1f),
+    )
+}
+
+/**
+ * يولّد ملاحظات مختصرة مرتبة حسب الأهمية: التجاوزات أولًا، ثم التحذيرات، ثم المعلومات.
+ * @param current إنفاق الفترة الحالية، @param previous إنفاق الفترة السابقة.
+ */
+fun computeInsights(
+    current: List<Spending>,
+    previous: List<Spending>,
+    categories: List<Category>,
+    overallBudget: Long,
+    period: FinancialPeriod,
+    today: LocalDate,
+    maxItems: Int = 4,
+): List<Insight> {
+    val result = mutableListOf<Insight>()
+    val total = current.sumOf { it.amount }
+    val byCategory = current.groupBy { it.categoryId }.mapValues { (_, v) -> v.sumOf { it.amount } }
+
+    if (overallBudget > 0 && total > overallBudget) {
+        result += Insight.OverallOverBudget(total - overallBudget)
+    }
+
+    val warnings = mutableListOf<Insight>()
+    categories.filter { it.monthlyBudget > 0 }.forEach { c ->
+        val spent = byCategory[c.id] ?: 0L
+        when {
+            spent > c.monthlyBudget -> result += Insight.CategoryOverBudget(c.name, spent - c.monthlyBudget)
+            spent * 100 >= c.monthlyBudget * 80 ->
+                warnings += Insight.CategoryNearBudget(c.name, (spent * 100 / c.monthlyBudget).toInt())
+        }
+    }
+    result += warnings
+
+    // المقارنة بنفس عدد الأيام من الفترة السابقة لتكون عادلة في منتصف الشهر.
+    val elapsed = period.elapsedDays(today)
+    if (elapsed > 0) {
+        val prevPeriod = period.previous()
+        val prevCutoff = prevPeriod.start.plusDays(elapsed.toLong())
+        val prevSoFar = previous.filter { it.date in prevPeriod && it.date.isBefore(prevCutoff) }
+            .sumOf { it.amount }
+        val currentSoFar = current.filter { !it.date.isAfter(today) }.sumOf { it.amount }
+        percentChange(currentSoFar, prevSoFar)?.let { change ->
+            if (change >= 10 || change <= -10) result += Insight.PaceVsLastPeriod(change)
+        }
+    }
+
+    if (total > 0) {
+        val (topId, topAmount) = byCategory.maxBy { it.value }
+        val name = categories.firstOrNull { it.id == topId }?.name
+        val percent = Math.round(topAmount * 100.0 / total).toInt()
+        if (name != null && byCategory.size > 1) result += Insight.TopCategory(name, percent)
+    }
+
+    if (today in period && current.none { it.date == today }) {
+        result += Insight.NoSpendingToday
+    }
+
+    return result.take(maxItems)
+}

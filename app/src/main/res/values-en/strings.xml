@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Masrofati</string>
+
+    <string name="amount_sar">SAR %1$s</string>
+    <string name="currency_short">SAR</string>
+    <string name="percent_value">%1$s%%</string>
+    <string name="total_value">Total: %1$s</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="ok">OK</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="back">Back</string>
+    <string name="undo">Undo</string>
+    <string name="retry">Try again</string>
+    <string name="preview">Preview:</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="pick_date">Other date</string>
+    <string name="not_set">Not set</string>
+    <string name="remaining">Remaining</string>
+    <string name="error_title">Couldn\'t load data</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="not_found_title">Item not found</string>
+    <string name="not_found_message">It may have been deleted from another screen.</string>
+    <string name="period_previous">Previous month</string>
+    <string name="period_next">Next month</string>
+    <string name="period_range">%1$s – %2$s</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_history">History</string>
+    <string name="tab_reports">Reports</string>
+    <string name="tab_loans">Loans</string>
+
+    <string name="home_spent_in">Spent in %1$s</string>
+    <string name="home_today_spent">Today: %1$s</string>
+    <string name="home_set_budget">Set a monthly budget to track your spending</string>
+    <string name="home_top_categories">Top categories</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_loans_outstanding">Loans not yet repaid</string>
+    <string name="home_empty_title">Record your first expense</string>
+    <string name="home_empty_message">Log any amount you spend in seconds, and you\'ll see your monthly summary and smart insights here.</string>
+    <string name="show_all">See all</string>
+    <string name="show_reports">Reports</string>
+    <string name="settings_open">Open settings</string>
+    <string name="budget_remaining_of">%1$s left of %2$s</string>
+    <string name="budget_over_by">Over budget by %1$s (budget %2$s)</string>
+    <string name="budget_daily_allowance">You can spend %1$s per day until month end</string>
+    <string name="budget_short">Budget %1$s</string>
+
+    <string name="insights_title">Smart insights</string>
+    <string name="insight_overall_over">You\'re over your monthly budget by %1$s</string>
+    <string name="insight_category_over">Over the “%1$s” budget by %2$s</string>
+    <string name="insight_category_near">You\'ve used %2$s of the “%1$s” budget</string>
+    <string name="insight_pace_up">Spending is %1$s higher than the same point last month</string>
+    <string name="insight_pace_down">Nice! Spending is %1$s lower than the same point last month</string>
+    <string name="insight_top_category">“%1$s” is %2$s of your spending this month</string>
+    <string name="insight_no_spending_today">No spending today so far</string>
+
+    <string name="add_expense">Add expense</string>
+    <string name="edit_expense">Edit expense</string>
+    <string name="add_loan">New loan</string>
+    <string name="amount">Amount</string>
+    <string name="amount_error">Enter a valid amount greater than zero</string>
+    <string name="category">Category</string>
+    <string name="quick_hints">Quick pick</string>
+    <string name="note_optional">Note (optional)</string>
+    <string name="date">Date</string>
+    <string name="loan_person">Person\'s name</string>
+    <string name="loan_person_error">Enter who you lent the money to</string>
+    <string name="delete_expense_title">Delete expense?</string>
+    <string name="delete_expense_message">This expense will be permanently removed from history and reports.</string>
+    <string name="expense_deleted">Expense deleted</string>
+
+    <string name="search_hint">Search notes and categories</string>
+    <string name="clear_search">Clear search</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="no_results_title">No matching results</string>
+    <string name="no_results_message">Try another word or remove the category filter.</string>
+    <string name="history_empty_title">No transactions this month</string>
+    <string name="history_empty_message">Expenses you record will appear here, grouped by day.</string>
+
+    <string name="reports_total">Total</string>
+    <string name="reports_daily_average">Daily average</string>
+    <string name="reports_by_category">By category</string>
+    <string name="reports_daily">Daily spending</string>
+    <string name="reports_max_day">Highest day: %1$s with %2$s</string>
+    <string name="reports_change_up">%1$s higher than last month (%2$s)</string>
+    <string name="reports_change_down">%1$s lower than last month (%2$s)</string>
+    <string name="reports_change_same">Same as last month</string>
+    <string name="reports_no_previous">No data last month to compare</string>
+    <string name="reports_empty_title">No spending in this period</string>
+    <string name="reports_empty_message">Once you record expenses, charts and breakdowns will appear here.</string>
+
+    <string name="loans_remaining_total">Total owed to you</string>
+    <string name="loans_total_lent">Total lent</string>
+    <string name="loans_total_repaid">Repaid</string>
+    <string name="loans_by_person">By person</string>
+    <string name="loans_filter_open">Open</string>
+    <string name="loans_filter_settled">Settled</string>
+    <string name="loans_filter_all">All</string>
+    <string name="loans_none_in_filter">No loans in this section</string>
+    <string name="loans_empty_title">No loans yet</string>
+    <string name="loans_empty_message">Record money you lend to others and track what\'s been repaid and what\'s left.</string>
+    <string name="loan_details">Loan details</string>
+    <string name="loan_amount_on_date">Loan on %1$s</string>
+    <string name="loan_remaining_value">Remaining: %1$s</string>
+    <string name="loan_settled">Fully repaid ✓</string>
+    <string name="loan_settled_message">Full repayment recorded</string>
+    <string name="add_repayment">Record repayment</string>
+    <string name="settle_fully">Fully repaid</string>
+    <string name="repayments">Repayments</string>
+    <string name="repayments_empty">Nothing repaid yet.</string>
+    <string name="repayment_added">Repayment recorded</string>
+    <string name="repayment_exceeds">Amount is more than what\'s remaining</string>
+    <string name="repayment_today_note">Recorded with today\'s date.</string>
+    <string name="delete_repayment">Delete repayment</string>
+    <string name="delete_loan">Delete loan</string>
+    <string name="delete_loan_message">The loan and all its repayments will be permanently deleted.</string>
+
+    <string name="categories_title">Categories</string>
+    <string name="categories_hint">Tap any category to edit its name, icon, color, budget and quick-pick examples.</string>
+    <string name="add_category">Add category</string>
+    <string name="edit_category">Edit category</string>
+    <string name="category_name">Category name</string>
+    <string name="category_hints">Quick-pick examples</string>
+    <string name="category_hints_help">Separate with commas, e.g. coffee, sweets</string>
+    <string name="category_budget">Monthly budget (optional)</string>
+    <string name="category_budget_help">Leave empty for no budget</string>
+    <string name="category_icon">Icon</string>
+    <string name="category_color">Color</string>
+    <string name="category_loan_note">Records loans with the person and repayments</string>
+    <string name="category_system_note">This is a core category; it can be edited but not deleted.</string>
+    <string name="delete_category">Delete category</string>
+    <string name="delete_category_title">Delete “%1$s”?</string>
+    <string name="delete_category_message">Its expenses will move to “Other” and won\'t be deleted.</string>
+    <string name="category_deleted">Category deleted; its expenses moved to “Other”</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_budget_section">Budget &amp; categories</string>
+    <string name="settings_monthly_budget">Monthly budget</string>
+    <string name="budget_help">Leave empty to remove the budget</string>
+    <string name="settings_month_start">Financial month starts on</string>
+    <string name="settings_month_start_value">Day %1$d of each month</string>
+    <string name="settings_month_start_help">Set it to your payday (e.g. 27) so each month runs from salary to salary.</string>
+    <string name="settings_categories_value">Add, edit, delete and set a budget per category</string>
+    <string name="settings_data_section">Your data</string>
+    <string name="export_csv">Export to Excel</string>
+    <string name="export_csv_desc">A CSV file of all expenses and loans that opens in Excel</string>
+    <string name="export_done">Exported (%1$d records)</string>
+    <string name="backup">Backup</string>
+    <string name="backup_desc">Save a full copy to Drive or anywhere safe</string>
+    <string name="backup_done">Backup saved (%1$d records)</string>
+    <string name="restore">Restore backup</string>
+    <string name="restore_desc">Bring your data back on this or a new device</string>
+    <string name="restore_warning">All current data in the app will be replaced by the backup. Consider backing up your current data first.</string>
+    <string name="restore_choose_file">Choose file</string>
+    <string name="restore_done">Restored (%1$d records)</string>
+    <string name="restore_invalid">This file isn\'t a valid Masrofati backup</string>
+    <string name="file_error">Couldn\'t access the file</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_theme_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Dynamic colors from wallpaper</string>
+    <string name="settings_language">App language</string>
+    <string name="settings_privacy_note">Your data stays on this device only; the app never connects to the internet.</string>
+
+    <string name="cat_groceries">Groceries</string>
+    <string name="cat_loans">Loans</string>
+    <string name="cat_restaurants">Restaurants &amp; cafés</string>
+    <string name="cat_personal">Personal</string>
+    <string name="cat_charity">Charity</string>
+    <string name="cat_home">Home</string>
+    <string name="cat_car">Car &amp; transport</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_travel">Leisure &amp; travel</string>
+    <string name="cat_other">Other</string>
+
+    <string-array name="hints_groceries">
+        <item>Household</item>
+        <item>Vegetables</item>
+        <item>Fruit</item>
+        <item>Meat</item>
+        <item>Water</item>
+        <item>Bakery</item>
+    </string-array>
+    <string-array name="hints_loans" />
+    <string-array name="hints_restaurants">
+        <item>Restaurant</item>
+        <item>Fast food</item>
+        <item>Coffee</item>
+        <item>Sweets</item>
+        <item>Delivery</item>
+    </string-array>
+    <string-array name="hints_personal">
+        <item>Clothes</item>
+        <item>Personal care</item>
+        <item>Barber</item>
+        <item>Personal items</item>
+    </string-array>
+    <string-array name="hints_charity">
+        <item>Sadaqah</item>
+        <item>Donation</item>
+        <item>Helping someone</item>
+        <item>Orphan sponsorship</item>
+        <item>Charity contribution</item>
+    </string-array>
+    <string-array name="hints_home">
+        <item>Electricity</item>
+        <item>Water</item>
+        <item>Internet</item>
+        <item>Maintenance</item>
+        <item>Furniture</item>
+        <item>Supplies</item>
+    </string-array>
+    <string-array name="hints_car">
+        <item>Fuel</item>
+        <item>Maintenance</item>
+        <item>Spare parts</item>
+        <item>Insurance</item>
+        <item>Transport</item>
+    </string-array>
+    <string-array name="hints_health">
+        <item>Medicine</item>
+        <item>Hospital</item>
+        <item>Clinic</item>
+        <item>Tests</item>
+    </string-array>
+    <string-array name="hints_travel">
+        <item>Trip</item>
+        <item>Hotel</item>
+        <item>Entertainment</item>
+        <item>Activities</item>
+    </string-array>
+    <string-array name="hints_other" />
+
+    <string name="csv_date">Date</string>
+    <string name="csv_category">Category</string>
+    <string name="csv_amount">Amount (SAR)</string>
+    <string name="csv_note">Note</string>
+    <string name="csv_person">Person (loans)</string>
+    <string name="csv_repaid">Repaid</string>
+    <string name="csv_remaining">Remaining</string>
+
+    <plurals name="transactions_count">
+        <item quantity="one">%d transaction</item>
+        <item quantity="other">%d transactions</item>
+    </plurals>
+    <plurals name="people_count">
+        <item quantity="one">with %d person</item>
+        <item quantity="other">with %d people</item>
+    </plurals>
+    <plurals name="repayments_count">
+        <item quantity="one">%d repayment</item>
+        <item quantity="other">%d repayments</item>
+    </plurals>
+</resources>
