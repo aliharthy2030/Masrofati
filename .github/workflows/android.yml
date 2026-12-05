@@ -62,6 +62,11 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: ./gradlew assembleRelease bundleRelease --stacktrace
 
+      # يطبع مخطط قاعدة البيانات المُولَّد للتحقق من مطابقة الترحيلات (Migration).
+      - name: Print Room schema
+        if: always()
+        run: find app/schemas -name '*.json' -exec sh -c 'echo "== $1"; cat "$1"' _ {} \; || true
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
