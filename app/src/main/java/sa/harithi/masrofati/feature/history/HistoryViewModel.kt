@@ -27,6 +27,7 @@ import sa.harithi.masrofati.core.datastore.SettingsRepository
 import sa.harithi.masrofati.core.datastore.UserSettings
 import sa.harithi.masrofati.core.model.Category
 import sa.harithi.masrofati.core.model.CategoryKind
+import sa.harithi.masrofati.core.model.DEFAULT_LOANS_SECTION_ID
 import sa.harithi.masrofati.core.model.Expense
 import sa.harithi.masrofati.ui.components.TransactionItem
 import sa.harithi.masrofati.ui.components.toItem
@@ -105,7 +106,7 @@ class HistoryViewModel @Inject constructor(
                 val byId = categories.associateBy { it.id }
                 val loanCategory = categories.firstOrNull { it.kind == CategoryKind.LOAN }
                 val items = expenses.map { it.toItem(byId[it.categoryId]) } +
-                    loans.filter { it.date in period }.map { it.toItem(loanCategory) }
+                    loans.filter { it.sectionId == DEFAULT_LOANS_SECTION_ID && it.date in period }.map { it.toItem(loanCategory) }
                 val groups = groupByDay(items, f.query, f.categoryId)
                 HistoryUiState.Content(
                     period = period,

@@ -30,6 +30,7 @@ import sa.harithi.masrofati.feature.loans.LoansViewModel
 import sa.harithi.masrofati.testing.FakeCategoryRepository
 import sa.harithi.masrofati.testing.FakeExpenseRepository
 import sa.harithi.masrofati.testing.FakeLoanRepository
+import sa.harithi.masrofati.testing.FakeObligationRepository
 import sa.harithi.masrofati.testing.FakeSettingsRepository
 import sa.harithi.masrofati.testing.FakeTime
 import sa.harithi.masrofati.testing.TEST_TODAY
@@ -40,6 +41,7 @@ class ViewModelsTest {
     private val categories = FakeCategoryRepository()
     private val expenses = FakeExpenseRepository()
     private val loans = FakeLoanRepository()
+    private val obligations = FakeObligationRepository()
     private val settings = FakeSettingsRepository(UserSettings(lastCategoryId = 3))
     private val time = FakeTime()
 
@@ -159,7 +161,7 @@ class ViewModelsTest {
         loans.addLoan("أحمد", 1000, "", TEST_TODAY)
         val settledId = loans.addLoan("سالم", 300, "", TEST_TODAY).getOrThrow()
         loans.addRepayment(settledId, 300, TEST_TODAY)
-        val vm = LoansViewModel(loans)
+        val vm = LoansViewModel(loans, time)
         vm.uiState.test {
             skipItems(1)
             val open = awaitItem() as LoansUiState.Content
@@ -184,7 +186,7 @@ class ViewModelsTest {
     @Test
     fun homeShowsEmptyStateThenSummary() = runTest(dispatcher) {
         settings.state.value = settings.state.value.copy(monthlyBudget = 100_000)
-        val vm = HomeViewModel(settings, categories, expenses, loans, time)
+        val vm = HomeViewModel(settings, categories, expenses, loans, obligations, time)
         vm.uiState.test {
             assertEquals(HomeUiState.Loading, awaitItem())
             assertFalse((awaitItem() as HomeUiState.Content).hasAnyData)
@@ -197,5 +199,39 @@ class ViewModelsTest {
             assertTrue(content.hasAnyData)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    // ───── الأسبوع في الرئيسية ─────
+
+    @Test
+    fun homeWeekStartsOnSaturdayAndFindsHighestDay() = runTest(dispatcher) {
+        // TEST_TODAY = الأحد 15 نوفمبر 2026 ← بداية الأسبوع السبت 14 نوفمبر.
+        expenses.state.value = listOf(
+            Expense(1, 3_000, 1, "", TEST_TODAY.minusDays(1), 1),
+            Expense(2, 9_000, 1, "", TEST_TODAY, 2),
+        )
+        val vm = HomeViewModel(settings, categories, expenses, loans, obligations, time)
+        vm.uiState.test {
+            skipItems(1)
+            advanceUntilIdle()
+            val content = expectMostRecentItem() as HomeUiState.Content
+            assertEquals(TEST_TODAY.minusDays(1), content.week.start)
+            assertEquals(listOf(3_000L, 9_000L, 0L, 0L, 0L, 0L, 0L), content.week.totals)
+            assertEquals(1, content.week.maxIndex)
+            assertEquals(0, content.week.minIndex)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    // ───── الالتزامات ─────
+
+    @Test
+    fun recurringObligationCreatesNextMonthWhenPaid() = runTest(dispatcher) {
+        val id = obligations.add(5, "إيجار", 200_000, TEST_TODAY, recurringMonthly = true, note = "").getOrThrow()
+        obligations.markPaid(id, TEST_TODAY, null)
+        val list = obligations.state.value
+        assertEquals(2, list.size)
+        assertTrue(list.first { it.id == id }.isPaid)
+        assertEquals(TEST_TODAY.plusMonths(1), list.first { it.id != id }.dueDate)
     }
 }

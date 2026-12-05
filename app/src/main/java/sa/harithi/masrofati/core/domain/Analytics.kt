@@ -4,6 +4,7 @@ import java.time.LocalDate
 import sa.harithi.masrofati.core.common.FinancialPeriod
 import sa.harithi.masrofati.core.model.Category
 import sa.harithi.masrofati.core.model.CategoryKind
+import sa.harithi.masrofati.core.model.DEFAULT_LOANS_SECTION_ID
 import sa.harithi.masrofati.core.model.Expense
 import sa.harithi.masrofati.core.model.Loan
 
@@ -22,7 +23,8 @@ fun buildSpending(expenses: List<Expense>, loans: List<Loan>, categories: List<C
     val fromLoans = if (loanCategoryId == null) {
         emptyList()
     } else {
-        loans.map { Spending(it.amount, loanCategoryId, it.date) }
+        // سلف قسم «السلف» فقط تُعد إنفاقًا؛ الأقسام الأخرى للمتابعة ولا تؤثر في الإحصاءات.
+        loans.filter { it.sectionId == DEFAULT_LOANS_SECTION_ID }.map { Spending(it.amount, loanCategoryId, it.date) }
     }
     return fromExpenses + fromLoans
 }
@@ -167,4 +169,78 @@ fun computeInsights(
     }
 
     return result.take(maxItems)
+}
+
+// ───────────── الأسبوع (من السبت إلى الجمعة) ─────────────
+
+/** بداية الأسبوع (السبت) الذي يقع فيه [date]. */
+fun weekStart(date: LocalDate): LocalDate =
+    date.minusDays(((date.dayOfWeek.value - java.time.DayOfWeek.SATURDAY.value + 7) % 7).toLong())
+
+data class WeekStats(
+    val start: LocalDate,
+    /** سبعة مبالغ: السبت أولًا ثم بقية الأيام حتى الجمعة. */
+    val totals: List<Long>,
+    /** فهرس أعلى يوم صرفًا، أو -1 إن لم يوجد صرف. */
+    val maxIndex: Int,
+    /** فهرس أقل يوم صرفًا من الأيام المنقضية، أو -1 إن تساوت أو لم يوجد. */
+    val minIndex: Int,
+    /** عدد الأيام المنقضية من الأسبوع (حتى اليوم شاملًا). */
+    val elapsedDays: Int,
+) {
+    val total: Long get() = totals.sum()
+    val end: LocalDate get() = start.plusDays(6)
+}
+
+fun weekStats(spending: List<Spending>, start: LocalDate, today: LocalDate): WeekStats {
+    val totals = LongArray(7)
+    spending.forEach { s ->
+        val index = (s.date.toEpochDay() - start.toEpochDay()).toInt()
+        if (index in 0..6) totals[index] += s.amount
+    }
+    val elapsed = when {
+        today.isBefore(start) -> 0
+        today.isAfter(start.plusDays(6)) -> 7
+        else -> (today.toEpochDay() - start.toEpochDay()).toInt() + 1
+    }
+    val max = totals.maxOrNull() ?: 0L
+    val maxIndex = if (max > 0) totals.indexOfFirst { it == max } else -1
+    val elapsedTotals = totals.take(elapsed)
+    val min = elapsedTotals.minOrNull()
+    val minIndex = if (min != null && elapsedTotals.size > 1 && min != max) elapsedTotals.indexOfFirst { it == min } else -1
+    return WeekStats(start, totals.toList(), maxIndex, minIndex, elapsed)
+}
+
+// ───────────── التقارير بفترات مرنة ─────────────
+
+enum class BucketSize { DAY, MONTH }
+
+/** مجاميع مقسّمة على أيام (للفترات حتى شهرين) أو أشهر (لما هو أطول). */
+data class Buckets(val size: BucketSize, val starts: List<LocalDate>, val totals: List<Long>) {
+    val maxIndex: Int get() = (totals.maxOrNull() ?: 0L).let { max -> if (max > 0) totals.indexOf(max) else -1 }
+}
+
+fun bucketTotals(spending: List<Spending>, start: LocalDate, endExclusive: LocalDate): Buckets {
+    val days = (endExclusive.toEpochDay() - start.toEpochDay()).coerceAtLeast(1)
+    return if (days <= 62) {
+        val starts = (0 until days).map { start.plusDays(it) }
+        val totals = LongArray(days.toInt())
+        spending.forEach { s ->
+            val i = (s.date.toEpochDay() - start.toEpochDay()).toInt()
+            if (i in totals.indices) totals[i] += s.amount
+        }
+        Buckets(BucketSize.DAY, starts, totals.toList())
+    } else {
+        val first = java.time.YearMonth.from(start)
+        val last = java.time.YearMonth.from(endExclusive.minusDays(1))
+        val months = generateSequence(first) { it.plusMonths(1) }.takeWhile { !it.isAfter(last) }.toList()
+        val index = months.withIndex().associate { (i, m) -> m to i }
+        val totals = LongArray(months.size)
+        spending.forEach { s ->
+            if (!s.date.isBefore(start) && s.date.isBefore(endExclusive)) {
+                index[java.time.YearMonth.from(s.date)]?.let { totals[it] += s.amount }
+            }
+        }
+        Buckets(BucketSize.MONTH, months.map { it.atDay(1) }, totals.toList())
+    }
 }

@@ -45,7 +45,10 @@ import sa.harithi.masrofati.core.domain.BudgetStatus
 import sa.harithi.masrofati.core.domain.CategoryTotal
 import sa.harithi.masrofati.core.domain.Insight
 import sa.harithi.masrofati.core.model.Category
+import sa.harithi.masrofati.core.domain.WeekStats
 import sa.harithi.masrofati.core.model.CategoryKind
+import sa.harithi.masrofati.core.model.DEFAULT_LOANS_SECTION_ID
+import sa.harithi.masrofati.core.model.Obligation
 import sa.harithi.masrofati.ui.components.CategoryBadge
 import sa.harithi.masrofati.ui.components.ErrorState
 import sa.harithi.masrofati.ui.components.LoadingState
@@ -67,7 +70,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onShowHistory: () -> Unit,
     onShowReports: () -> Unit,
-    onShowLoans: () -> Unit,
+    onOpenSection: (Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,7 +81,9 @@ fun HomeScreen(
         onOpenSettings = onOpenSettings,
         onShowHistory = onShowHistory,
         onShowReports = onShowReports,
-        onShowLoans = onShowLoans,
+        onOpenSection = onOpenSection,
+        onPreviousWeek = viewModel::onPreviousWeek,
+        onNextWeek = viewModel::onNextWeek,
         onRetry = viewModel::onRetry,
     )
 }
@@ -92,7 +97,9 @@ fun HomeContent(
     onOpenSettings: () -> Unit,
     onShowHistory: () -> Unit,
     onShowReports: () -> Unit,
-    onShowLoans: () -> Unit,
+    onOpenSection: (Long) -> Unit,
+    onPreviousWeek: () -> Unit,
+    onNextWeek: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -135,7 +142,9 @@ fun HomeContent(
                     onOpenItem = onOpenItem,
                     onShowHistory = onShowHistory,
                     onShowReports = onShowReports,
-                    onShowLoans = onShowLoans,
+                    onOpenSection = onOpenSection,
+                    onPreviousWeek = onPreviousWeek,
+                    onNextWeek = onNextWeek,
                     onOpenSettings = onOpenSettings,
                     modifier = Modifier.fillMaxSize().consumeWindowInsets(innerPadding),
                 )
@@ -151,7 +160,9 @@ private fun HomeList(
     onOpenItem: (TransactionItem) -> Unit,
     onShowHistory: () -> Unit,
     onShowReports: () -> Unit,
-    onShowLoans: () -> Unit,
+    onOpenSection: (Long) -> Unit,
+    onPreviousWeek: () -> Unit,
+    onNextWeek: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -168,6 +179,26 @@ private fun HomeList(
         item(key = "summary", contentType = "summary") {
             SummaryCard(state, onOpenSettings, itemModifier.padding(horizontal = Spacing.md, vertical = Spacing.sm))
         }
+        item(key = "week", contentType = "week") {
+            WeekCard(
+                week = state.week,
+                offset = state.weekOffset,
+                today = state.today,
+                onPrevious = onPreviousWeek,
+                onNext = onNextWeek,
+                modifier = itemModifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            )
+        }
+        if (state.dueObligations.isNotEmpty()) {
+            item(key = "obligations", contentType = "obligations") {
+                DueObligationsCard(
+                    items = state.dueObligations,
+                    today = state.today,
+                    onClick = { onOpenSection(it.sectionId) },
+                    modifier = itemModifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                )
+            }
+        }
         if (state.insights.isNotEmpty()) {
             item(key = "insights", contentType = "insights") {
                 InsightsCard(state.insights, itemModifier.padding(horizontal = Spacing.md, vertical = Spacing.sm))
@@ -178,7 +209,7 @@ private fun HomeList(
                 LoansCard(
                     amount = state.outstandingLoans,
                     count = state.openLoansCount,
-                    onClick = onShowLoans,
+                    onClick = { onOpenSection(DEFAULT_LOANS_SECTION_ID) },
                     modifier = itemModifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
                 )
             }
@@ -242,8 +273,9 @@ private fun BudgetSection(budget: BudgetStatus) {
     LinearProgressIndicator(
         progress = { budget.progress },
         modifier = Modifier.fillMaxWidth().height(10.dp),
-        color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+        // الشريط فوق primaryContainer، فيأخذ لون النص عليه ليبقى واضحًا في كل الأنماط.
+        color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer,
+        trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.25f),
         drawStopIndicator = {},
     )
     Spacer(Modifier.height(Spacing.sm))
@@ -359,7 +391,7 @@ private fun TopCategoryRow(total: CategoryTotal, modifier: Modifier = Modifier) 
                 progress = { total.share },
                 modifier = Modifier.fillMaxWidth().height(6.dp),
                 color = categoryColor(total.category.colorIndex),
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
                 drawStopIndicator = {},
             )
         }
@@ -380,15 +412,18 @@ private fun HomePreview() {
                 spent = 245_000,
                 spentToday = 8_500,
                 budget = BudgetStatus(400_000, 245_000, 155_000, 9_687, 0.61f),
+                week = WeekStats(today.minusDays(1), listOf(4_500, 12_000, 0, 30_000, 8_000, 0, 0), 3, 2, 5),
+                weekOffset = 0,
                 insights = listOf(Insight.TopCategory("المواد الغذائية", 42), Insight.PaceVsLastPeriod(-12)),
                 topCategories = listOf(CategoryTotal(food, 103_000, 0.42f)),
                 recent = emptyList(),
                 outstandingLoans = 50_000,
                 openLoansCount = 2,
+                dueObligations = emptyList(),
                 hasAnyData = true,
             ),
             onAddExpense = {}, onOpenItem = {}, onOpenSettings = {}, onShowHistory = {},
-            onShowReports = {}, onShowLoans = {}, onRetry = {},
+            onShowReports = {}, onOpenSection = {}, onPreviousWeek = {}, onNextWeek = {}, onRetry = {},
         )
     }
 }

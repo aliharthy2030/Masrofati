@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sa.harithi.masrofati.navigation.AppNavDisplay
+import sa.harithi.masrofati.ui.theme.AppPalette
 import sa.harithi.masrofati.ui.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
                 is MainUiState.Ready -> AppTheme(
                     themeMode = current.settings.themeMode,
                     dynamicColor = current.settings.dynamicColor,
+                    palette = AppPalette.fromName(current.settings.palette),
                 ) {
                     AppNavDisplay()
                 }

@@ -24,6 +24,7 @@ import sa.harithi.masrofati.core.data.LoanRepository
 import sa.harithi.masrofati.core.datastore.SettingsRepository
 import sa.harithi.masrofati.core.model.Category
 import sa.harithi.masrofati.core.model.CategoryKind
+import sa.harithi.masrofati.core.model.DEFAULT_LOANS_SECTION_ID
 import sa.harithi.masrofati.core.model.Expense
 
 sealed interface AddUiState {
@@ -86,7 +87,7 @@ class AddExpenseViewModel @Inject constructor(
             val today = time.today()
             val allCategories = categoryRepository.categories.first()
             val settings = settingsRepository.settings.first()
-            val people = loanRepository.loans.first().map { it.personName }.distinct().take(MAX_SUGGESTIONS)
+            val people = loanRepository.loans.first().filter { it.sectionId == DEFAULT_LOANS_SECTION_ID }.map { it.personName }.distinct().take(MAX_SUGGESTIONS)
 
             if (expenseId != 0L) {
                 val expense = expenseRepository.get(expenseId).getOrNull()

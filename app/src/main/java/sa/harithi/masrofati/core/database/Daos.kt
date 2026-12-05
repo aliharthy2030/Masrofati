@@ -54,6 +54,9 @@ interface ExpenseDao {
     @Query("SELECT * FROM expenses ORDER BY epochDay ASC, createdAtMillis ASC")
     suspend fun getAll(): List<ExpenseEntity>
 
+    @Query("SELECT * FROM expenses ORDER BY epochDay DESC, createdAtMillis DESC")
+    fun observeAll(): Flow<List<ExpenseEntity>>
+
     @Query("SELECT * FROM expenses WHERE id = :id")
     suspend fun getById(id: Long): ExpenseEntity?
 
@@ -148,6 +151,49 @@ abstract class MaintenanceDao {
     @Insert
     abstract suspend fun insertRepayments(items: List<RepaymentEntity>)
 
+    @Query("DELETE FROM sections")
+    abstract suspend fun clearSections()
+
+    @Query("DELETE FROM obligations")
+    abstract suspend fun clearObligations()
+
+    @Query("DELETE FROM notes")
+    abstract suspend fun clearNotes()
+
+    @Insert
+    abstract suspend fun insertSections(items: List<SectionEntity>)
+
+    @Insert
+    abstract suspend fun insertObligations(items: List<ObligationEntity>)
+
+    @Insert
+    abstract suspend fun insertNotes(items: List<NoteEntity>)
+
+    @Query("DELETE FROM repayments WHERE loanId IN (SELECT id FROM loans WHERE sectionId = :sectionId)")
+    abstract suspend fun deleteRepaymentsInSection(sectionId: Long)
+
+    @Query("DELETE FROM loans WHERE sectionId = :sectionId")
+    abstract suspend fun deleteLoansInSection(sectionId: Long)
+
+    @Query("DELETE FROM obligations WHERE sectionId = :sectionId")
+    abstract suspend fun deleteObligationsInSection(sectionId: Long)
+
+    @Query("DELETE FROM notes WHERE sectionId = :sectionId")
+    abstract suspend fun deleteNotesInSection(sectionId: Long)
+
+    @Query("DELETE FROM sections WHERE id = :sectionId")
+    abstract suspend fun deleteSectionRow(sectionId: Long)
+
+    /** يحذف القسم وكل ما فيه (سلف ودفعات والتزامات وملاحظات) في معاملة واحدة. */
+    @Transaction
+    open suspend fun deleteSectionWithItems(sectionId: Long) {
+        deleteRepaymentsInSection(sectionId)
+        deleteLoansInSection(sectionId)
+        deleteObligationsInSection(sectionId)
+        deleteNotesInSection(sectionId)
+        deleteSectionRow(sectionId)
+    }
+
     /** ينقل مصروفات التصنيف إلى «أخرى» ثم يحذفه، في معاملة واحدة. */
     @Transaction
     open suspend fun deleteCategoryMovingExpenses(categoryId: Long, fallbackId: Long) {
@@ -165,16 +211,91 @@ abstract class MaintenanceDao {
     open suspend fun replaceAll(
         categories: List<CategoryEntity>,
         expenses: List<ExpenseEntity>,
+        sections: List<SectionEntity>,
         loans: List<LoanEntity>,
         repayments: List<RepaymentEntity>,
+        obligations: List<ObligationEntity>,
+        notes: List<NoteEntity>,
     ) {
         clearRepayments()
         clearLoans()
+        clearObligations()
+        clearNotes()
+        clearSections()
         clearExpenses()
         clearCategories()
         insertCategories(categories)
         insertExpenses(expenses)
+        insertSections(sections)
         insertLoans(loans)
         insertRepayments(repayments)
+        insertObligations(obligations)
+        insertNotes(notes)
     }
+}
+
+@Dao
+interface SectionDao {
+    @Query("SELECT * FROM sections ORDER BY sortOrder ASC, id ASC")
+    fun observeAll(): Flow<List<SectionEntity>>
+
+    @Query("SELECT * FROM sections ORDER BY sortOrder ASC, id ASC")
+    suspend fun getAll(): List<SectionEntity>
+
+    @Query("SELECT COUNT(*) FROM sections")
+    suspend fun count(): Int
+
+    @Query("SELECT * FROM sections WHERE id = :id")
+    suspend fun getById(id: Long): SectionEntity?
+
+    @Query("SELECT * FROM sections WHERE systemKey = :key ORDER BY id ASC LIMIT 1")
+    suspend fun getBySystemKey(key: String): SectionEntity?
+
+    @Query("SELECT COALESCE(MAX(sortOrder), 0) FROM sections")
+    suspend fun maxSortOrder(): Int
+
+    @Insert
+    suspend fun insert(section: SectionEntity): Long
+
+    @Update
+    suspend fun update(section: SectionEntity)
+}
+
+@Dao
+interface ObligationDao {
+    @Query("SELECT * FROM obligations ORDER BY isPaid ASC, dueEpochDay ASC, id ASC")
+    fun observeAll(): Flow<List<ObligationEntity>>
+
+    @Query("SELECT * FROM obligations ORDER BY id ASC")
+    suspend fun getAll(): List<ObligationEntity>
+
+    @Query("SELECT * FROM obligations WHERE id = :id")
+    suspend fun getById(id: Long): ObligationEntity?
+
+    @Insert
+    suspend fun insert(item: ObligationEntity): Long
+
+    @Update
+    suspend fun update(item: ObligationEntity)
+
+    @Query("DELETE FROM obligations WHERE id = :id")
+    suspend fun deleteById(id: Long)
+}
+
+@Dao
+interface NoteDao {
+    @Query("SELECT * FROM notes ORDER BY updatedAtMillis DESC, id DESC")
+    fun observeAll(): Flow<List<NoteEntity>>
+
+    @Query("SELECT * FROM notes ORDER BY id ASC")
+    suspend fun getAll(): List<NoteEntity>
+
+    @Insert
+    suspend fun insert(item: NoteEntity): Long
+
+    @Update
+    suspend fun update(item: NoteEntity)
+
+    @Query("DELETE FROM notes WHERE id = :id")
+    suspend fun deleteById(id: Long)
 }

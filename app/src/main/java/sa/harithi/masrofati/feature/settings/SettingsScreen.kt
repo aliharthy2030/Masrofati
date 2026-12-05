@@ -9,6 +9,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import sa.harithi.masrofati.ui.theme.AppPalette
+import sa.harithi.masrofati.ui.theme.LocalDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -124,6 +134,7 @@ fun SettingsScreen(
             onOpenCategories = onOpenCategories,
             onThemeChange = viewModel::onThemeChange,
             onDynamicColorChange = viewModel::onDynamicColorChange,
+            onPaletteChange = viewModel::onPaletteChange,
             onMonthStartDayChange = viewModel::onMonthStartDayChange,
             onBudgetChange = viewModel::onBudgetChange,
             onExportCsv = { csvLauncher.launch("masrofati-$today.csv") },
@@ -143,6 +154,7 @@ fun SettingsContent(
     onOpenCategories: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onPaletteChange: (String) -> Unit,
     onMonthStartDayChange: (Int) -> Unit,
     onBudgetChange: (String) -> Boolean,
     onExportCsv: () -> Unit,
@@ -226,6 +238,22 @@ fun SettingsContent(
             )
 
             HorizontalDivider(w.padding(vertical = Spacing.sm))
+            SectionTitle(stringResource(R.string.settings_palette), w)
+            PalettePicker(
+                selected = AppPalette.fromName(settings.palette),
+                enabled = !settings.dynamicColor,
+                onSelect = { onPaletteChange(it.name) },
+                modifier = w,
+            )
+            if (settings.dynamicColor) {
+                Text(
+                    stringResource(R.string.settings_palette_dynamic_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = w.padding(horizontal = Spacing.md),
+                )
+            }
+
             SectionTitle(stringResource(R.string.settings_theme), w)
             Column(w.selectableGroup()) {
                 ThemeMode.entries.forEach { mode ->
@@ -320,6 +348,69 @@ fun SettingsContent(
                 TextButton(onClick = { dialog = SettingsDialog.NONE }) { Text(stringResource(R.string.cancel)) }
             },
         )
+    }
+}
+
+/** معاينة صغيرة لكل نمط: دائرة بلونه الأساسي ونصف بلونه الثالث، واسمه تحتها. */
+@Composable
+private fun PalettePicker(
+    selected: AppPalette,
+    enabled: Boolean,
+    onSelect: (AppPalette) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dark = LocalDarkTheme.current
+    Row(
+        modifier
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.sm)
+            .selectableGroup(),
+    ) {
+        AppPalette.entries.forEach { palette ->
+            val scheme = if (dark) palette.dark else palette.light
+            val isSelected = palette == selected
+            Column(
+                Modifier
+                    .width(84.dp)
+                    .selectable(
+                        selected = isSelected,
+                        enabled = enabled,
+                        onClick = { onSelect(palette) },
+                        role = Role.RadioButton,
+                    )
+                    .padding(vertical = Spacing.sm),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .border(
+                            width = if (isSelected) 3.dp else 1.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
+                            shape = CircleShape,
+                        )
+                        .padding(4.dp)
+                        .clip(CircleShape)
+                        .background(scheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        Modifier
+                            .size(18.dp)
+                            .clip(CircleShape)
+                            .background(scheme.tertiary),
+                    )
+                }
+                Text(
+                    stringResource(palette.label),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.padding(top = Spacing.xs),
+                )
+            }
+        }
     }
 }
 

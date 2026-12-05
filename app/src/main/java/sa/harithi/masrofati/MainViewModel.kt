@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import sa.harithi.masrofati.core.data.CategoryRepository
+import sa.harithi.masrofati.core.data.SectionRepository
 import sa.harithi.masrofati.core.datastore.SettingsRepository
 import sa.harithi.masrofati.core.datastore.UserSettings
 
@@ -22,11 +23,15 @@ sealed interface MainUiState {
 class MainViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
     categoryRepository: CategoryRepository,
+    sectionRepository: SectionRepository,
 ) : ViewModel() {
 
     init {
         // إنشاء التصنيفات العشرة الافتراضية عند أول تشغيل فقط.
-        viewModelScope.launch { categoryRepository.ensureSeeded() }
+        viewModelScope.launch {
+            categoryRepository.ensureSeeded()
+            sectionRepository.ensureSeeded()
+        }
     }
 
     val uiState: StateFlow<MainUiState> = settingsRepository.settings

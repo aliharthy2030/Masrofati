@@ -49,6 +49,8 @@ data class Repayment(
 
 data class Loan(
     val id: Long,
+    /** القسم الذي تنتمي إليه (السلف أو أي قسم «متابعة مبالغ» آخر). */
+    val sectionId: Long,
     val personName: String,
     val amount: Long,
     val note: String,
@@ -63,3 +65,60 @@ data class Loan(
     /** نسبة السداد بين 0 و1. */
     val progress: Float get() = if (amount <= 0L) 1f else (repaid.toFloat() / amount).coerceIn(0f, 1f)
 }
+
+// ───────────── الأقسام المرنة ─────────────
+
+/** رقم قسم السلف الأساسي؛ سلفه وحدها تُحتسب ضمن الإنفاق. */
+const val DEFAULT_LOANS_SECTION_ID = 1L
+
+enum class SectionType {
+    /** متابعة مبالغ: شخص أو جهة ومبلغ ودفعات والمتبقي (مثل السلف). */
+    TRACKING,
+
+    /** التزامات: مبلغ وتاريخ استحقاق وعلامة «تم الدفع». */
+    OBLIGATIONS,
+
+    /** ملاحظات مالية: عنوان ونص ومبلغ اختياري. */
+    NOTES,
+}
+
+data class Section(
+    val id: Long,
+    val name: String,
+    val type: SectionType,
+    val iconKey: String,
+    val colorIndex: Int,
+    val sortOrder: Int,
+    /** قسم السلف الأساسي: مبالغه تُحتسب ضمن الإنفاق ولا يُحذف. */
+    val isLoans: Boolean,
+) {
+    val isDeletable: Boolean get() = !isLoans
+}
+
+data class Obligation(
+    val id: Long,
+    val sectionId: Long,
+    val title: String,
+    val amount: Long,
+    val dueDate: LocalDate,
+    val isPaid: Boolean,
+    val paidDate: LocalDate?,
+    /** يتكرر شهريًا: عند دفعه يُنشأ استحقاق الشهر التالي تلقائيًا. */
+    val recurringMonthly: Boolean,
+    val note: String,
+    val createdAtMillis: Long,
+) {
+    fun isOverdue(today: LocalDate): Boolean = !isPaid && dueDate.isBefore(today)
+
+    fun daysUntilDue(today: LocalDate): Long = dueDate.toEpochDay() - today.toEpochDay()
+}
+
+data class FinanceNote(
+    val id: Long,
+    val sectionId: Long,
+    val title: String,
+    val body: String,
+    /** مبلغ اختياري بالهللة؛ 0 = بلا مبلغ. */
+    val amount: Long,
+    val updatedAtMillis: Long,
+)

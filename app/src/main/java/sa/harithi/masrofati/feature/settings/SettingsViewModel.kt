@@ -50,6 +50,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.setDynamicColor(enabled) }
     }
 
+    fun onPaletteChange(name: String) {
+        viewModelScope.launch { repository.setPalette(name) }
+    }
+
     fun onMonthStartDayChange(day: Int) {
         viewModelScope.launch { repository.setMonthStartDay(day) }
     }

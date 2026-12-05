@@ -38,7 +38,7 @@ class AnalyticsTest {
         expense(3, 5_000, 1, LocalDate.of(2026, 10, 3)),
     )
     private val loans = listOf(
-        Loan(1, "أحمد", 20_000, "", LocalDate.of(2026, 11, 4), 0, listOf(Repayment(1, 1, 5_000, LocalDate.of(2026, 11, 6), 0))),
+        Loan(1, 1, "أحمد", 20_000, "", LocalDate.of(2026, 11, 4), 0, listOf(Repayment(1, 1, 5_000, LocalDate.of(2026, 11, 6), 0))),
     )
 
     @Test
@@ -102,5 +102,34 @@ class AnalyticsTest {
         assertEquals(10, percentChange(110, 100))
         assertEquals(-50, percentChange(50, 100))
         assertNull(percentChange(5, 0))
+    }
+}
+
+class WeekAndBucketsTest {
+    @Test
+    fun weekStartIsSaturday() {
+        assertEquals(LocalDate.of(2026, 12, 5), sa.harithi.masrofati.core.domain.weekStart(LocalDate.of(2026, 12, 5)))
+        assertEquals(LocalDate.of(2026, 11, 28), sa.harithi.masrofati.core.domain.weekStart(LocalDate.of(2026, 12, 4)))
+        assertEquals(LocalDate.of(2026, 12, 5), sa.harithi.masrofati.core.domain.weekStart(LocalDate.of(2026, 12, 8)))
+    }
+
+    @Test
+    fun longRangesGroupByMonth() {
+        val s = listOf(
+            sa.harithi.masrofati.core.domain.Spending(100, 1, LocalDate.of(2026, 1, 5)),
+            sa.harithi.masrofati.core.domain.Spending(250, 1, LocalDate.of(2026, 3, 9)),
+        )
+        val b = sa.harithi.masrofati.core.domain.bucketTotals(s, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 4, 1))
+        assertEquals(sa.harithi.masrofati.core.domain.BucketSize.MONTH, b.size)
+        assertEquals(listOf(100L, 0L, 250L), b.totals)
+        assertEquals(2, b.maxIndex)
+    }
+
+    @Test
+    fun otherSectionsDoNotCountAsSpending() {
+        val cats = listOf(sa.harithi.masrofati.core.model.Category(2, "سلف", "loan", 1, emptyList(), CategoryKind.LOAN, 0, 1))
+        val d = LocalDate.of(2026, 11, 1)
+        val loans = listOf(Loan(1, 1, "أ", 100, "", d, 0, emptyList()), Loan(2, 7, "ب", 900, "", d, 0, emptyList()))
+        assertEquals(100L, buildSpending(emptyList(), loans, cats).sumOf { it.amount })
     }
 }

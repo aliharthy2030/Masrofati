@@ -1,6 +1,29 @@
 package sa.harithi.masrofati.feature.loans
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import sa.harithi.masrofati.core.common.Money
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -46,52 +69,101 @@ import sa.harithi.masrofati.ui.components.money
 import sa.harithi.masrofati.ui.components.shortDate
 import sa.harithi.masrofati.ui.theme.Spacing
 
+/** شاشة قسم من نوع «متابعة مبالغ». قسم السلف يستخدم عبارات السلف، والأقسام الأخرى عبارات عامة. */
 @Composable
 fun LoansScreen(
-    onAddLoan: () -> Unit,
+    sectionId: Long,
+    title: String,
+    isLoans: Boolean,
+    onBack: () -> Unit,
     onOpenLoan: (Long) -> Unit,
     viewModel: LoansViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(sectionId) { viewModel.start(sectionId) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var showAdd by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.effects.collect { effect ->
+                when (effect) {
+                    LoansEffect.EntryAdded -> { showAdd = false }
+                    is LoansEffect.ShowMessage -> snackbarHostState.showSnackbar(resources.getString(effect.message))
+                }
+            }
+        }
+    }
+
     LoansContent(
         state = state,
-        onAddLoan = onAddLoan,
+        title = title,
+        isLoans = isLoans,
+        snackbarHostState = snackbarHostState,
+        onBack = onBack,
+        onAddLoan = { showAdd = true },
         onOpenLoan = onOpenLoan,
         onFilterChange = viewModel::onFilterChange,
         onRetry = viewModel::onRetry,
     )
+
+    if (showAdd) {
+        AddEntryDialog(
+            isLoans = isLoans,
+            suggestions = (state as? LoansUiState.Content)?.personSuggestions.orEmpty(),
+            onDismiss = { showAdd = false },
+            onConfirm = viewModel::onAddEntry,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoansContent(
     state: LoansUiState,
+    title: String,
+    isLoans: Boolean,
+    snackbarHostState: SnackbarHostState,
+    onBack: () -> Unit,
     onAddLoan: () -> Unit,
     onOpenLoan: (Long) -> Unit,
     onFilterChange: (LoanFilter) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val addLabel = stringResource(if (isLoans) R.string.add_loan else R.string.tracking_add)
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.tab_loans)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(title) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back))
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddLoan,
                 icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-                text = { Text(stringResource(R.string.add_loan)) },
+                text = { Text(addLabel) },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         when (state) {
             LoansUiState.Loading -> LoadingState(Modifier.fillMaxSize().padding(innerPadding))
             LoansUiState.Error -> ErrorState(onRetry, Modifier.fillMaxSize().padding(innerPadding))
             is LoansUiState.Content -> if (!state.hasAnyLoans) {
                 MessageState(
-                    icon = R.drawable.ic_handshake,
-                    title = stringResource(R.string.loans_empty_title),
-                    message = stringResource(R.string.loans_empty_message),
-                    actionLabel = stringResource(R.string.add_loan),
+                    icon = if (isLoans) R.drawable.ic_handshake else R.drawable.ic_account_balance,
+                    title = stringResource(if (isLoans) R.string.loans_empty_title else R.string.tracking_empty_title),
+                    message = stringResource(if (isLoans) R.string.loans_empty_message else R.string.tracking_empty_message),
+                    actionLabel = addLabel,
                     onAction = onAddLoan,
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
                 )
@@ -100,6 +172,69 @@ fun LoansContent(
             }
         }
     }
+}
+
+/** نافذة إضافة سريعة: الشخص أو الجهة، والمبلغ، وملاحظة (بتاريخ اليوم). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddEntryDialog(
+    isLoans: Boolean,
+    suggestions: List<String>,
+    onDismiss: () -> Unit,
+    onConfirm: (person: String, amount: String, note: String) -> Unit,
+) {
+    var person by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
+    val valid = person.isNotBlank() && Money.parseToHalalas(amount) != null
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (isLoans) R.string.add_loan else R.string.tracking_add)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = person,
+                    onValueChange = { person = it.take(60) },
+                    label = { Text(stringResource(if (isLoans) R.string.loan_person else R.string.tracking_person)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (suggestions.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        suggestions.forEach { name ->
+                            SuggestionChip(onClick = { person = name }, label = { Text(name) })
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { v -> amount = v.filter { it.isDigit() || it == '.' || it == '٫' || it == ',' }.take(12) },
+                    label = { Text(stringResource(R.string.amount)) },
+                    suffix = { Text(stringResource(R.string.currency_short)) },
+                    singleLine = true,
+                    isError = amount.isNotBlank() && Money.parseToHalalas(amount) == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+                )
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(200) },
+                    label = { Text(stringResource(R.string.note_optional)) },
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+                )
+                Text(
+                    stringResource(R.string.repayment_today_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Spacing.xs),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(person, amount, note) }, enabled = valid) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable
@@ -231,7 +366,7 @@ fun LoanCard(loan: Loan, onClick: () -> Unit, modifier: Modifier = Modifier) {
             LinearProgressIndicator(
                 progress = { loan.progress },
                 modifier = Modifier.fillMaxWidth().height(8.dp),
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                trackColor = MaterialTheme.colorScheme.outlineVariant,
                 drawStopIndicator = {},
             )
             Spacer(Modifier.height(Spacing.xs))

@@ -26,6 +26,7 @@ import sa.harithi.masrofati.core.common.Money
 import sa.harithi.masrofati.core.common.TimeProvider
 import sa.harithi.masrofati.core.data.LoanRepository
 import sa.harithi.masrofati.core.data.RepaymentExceedsRemainingException
+import sa.harithi.masrofati.core.model.DEFAULT_LOANS_SECTION_ID
 import sa.harithi.masrofati.core.model.Loan
 
 enum class LoanFilter { OPEN, SETTLED, ALL }
@@ -44,6 +45,7 @@ sealed interface LoansUiState {
         val totalRemaining: Long,
         val people: List<PersonSummary>,
         val hasAnyLoans: Boolean,
+        val personSuggestions: List<String> = emptyList(),
     ) : LoansUiState
 }
 
@@ -53,18 +55,30 @@ internal fun summarizePeople(loans: List<Loan>): List<PersonSummary> =
         .map { (name, list) -> PersonSummary(name, list.sumOf { it.remaining }, list.size) }
         .sortedByDescending { it.remaining }
 
+sealed interface LoansEffect {
+    data object EntryAdded : LoansEffect
+    data class ShowMessage(@StringRes val message: Int) : LoansEffect
+}
+
+/** قائمة أي قسم من نوع «متابعة مبالغ» (السلف أو غيره)؛ يُحدَّد القسم بـ start(sectionId). */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class LoansViewModel @Inject constructor(
     private val repository: LoanRepository,
+    private val time: TimeProvider,
 ) : ViewModel() {
 
+    private val sectionId = MutableStateFlow(DEFAULT_LOANS_SECTION_ID)
     private val filter = MutableStateFlow(LoanFilter.OPEN)
     private val retry = MutableStateFlow(0)
 
+    private val _effects = Channel<LoansEffect>(Channel.BUFFERED)
+    val effects: Flow<LoansEffect> = _effects.receiveAsFlow()
+
     val uiState: StateFlow<LoansUiState> = retry
         .flatMapLatest {
-            combine(repository.loans, filter) { loans, f ->
+            combine(repository.loans, filter, sectionId) { all, f, section ->
+                val loans = all.filter { it.sectionId == section }
                 LoansUiState.Content(
                     filter = f,
                     loans = when (f) {
@@ -77,14 +91,33 @@ class LoansViewModel @Inject constructor(
                     totalRemaining = loans.sumOf { it.remaining },
                     people = summarizePeople(loans),
                     hasAnyLoans = loans.isNotEmpty(),
+                    personSuggestions = all.map { it.personName }.distinct().take(8),
                 ) as LoansUiState
             }.catch { emit(LoansUiState.Error) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoansUiState.Loading)
 
+    fun start(id: Long) {
+        sectionId.value = id
+    }
+
     fun onFilterChange(value: LoanFilter) = filter.update { value }
 
     fun onRetry() = retry.update { it + 1 }
+
+    /** إضافة مبلغ جديد في القسم الحالي. */
+    fun onAddEntry(person: String, amountText: String, note: String) {
+        val amount = Money.parseToHalalas(amountText)
+        if (amount == null || person.isBlank()) {
+            viewModelScope.launch { _effects.send(LoansEffect.ShowMessage(R.string.amount_error)) }
+            return
+        }
+        viewModelScope.launch {
+            repository.addLoan(person, amount, note, time.today(), sectionId.value)
+                .onSuccess { _effects.send(LoansEffect.EntryAdded) }
+                .onFailure { _effects.send(LoansEffect.ShowMessage(R.string.error_generic)) }
+        }
+    }
 }
 
 // ───────────── تفاصيل السلفة ─────────────

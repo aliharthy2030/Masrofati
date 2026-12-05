@@ -20,6 +20,7 @@ interface ExpenseRepository {
     /** المصروفات من بداية [from] حتى نهاية [to] (كلاهما فترات مالية). */
     fun observeBetween(from: FinancialPeriod, to: FinancialPeriod): Flow<List<Expense>>
     fun observeRecent(limit: Int): Flow<List<Expense>>
+    fun observeAll(): Flow<List<Expense>>
     suspend fun get(id: Long): Result<Expense?>
     suspend fun add(amount: Long, categoryId: Long, note: String, date: LocalDate): Result<Long>
     suspend fun update(expense: Expense): Result<Unit>
@@ -40,6 +41,9 @@ class OfflineExpenseRepository @Inject constructor(
 
     override fun observeRecent(limit: Int): Flow<List<Expense>> =
         dao.observeRecent(limit).map { list -> list.map(ExpenseEntity::asDomain) }
+
+    override fun observeAll(): Flow<List<Expense>> =
+        dao.observeAll().map { list -> list.map(ExpenseEntity::asDomain) }
 
     override suspend fun get(id: Long): Result<Expense?> = ioResult(io) { dao.getById(id)?.asDomain() }
 

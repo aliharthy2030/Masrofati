@@ -21,3 +21,7 @@ data object CategoriesRoute : NavKey
 
 @Serializable
 data object SettingsRoute : NavKey
+
+/** قسم من الأقسام المرنة (سلف، التزامات، ملاحظات…). */
+@Serializable
+data class SectionDetailRoute(val sectionId: Long) : NavKey

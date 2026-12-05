@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.time.format.FormatStyle
 import java.util.Locale
 import sa.harithi.masrofati.R
@@ -29,7 +30,7 @@ fun percent(value: Int): String = stringResource(R.string.percent_value, Money.f
 @Composable
 @ReadOnlyComposable
 fun shortDate(date: LocalDate): String =
-    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(currentLocale()).format(date)
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).localized(currentLocale()).format(date)
 
 /** عنوان يوم في السجل: «اليوم» أو «أمس» أو «الاثنين ٢٤ نوفمبر». */
 @Composable
@@ -37,7 +38,7 @@ fun shortDate(date: LocalDate): String =
 fun dayHeader(date: LocalDate, today: LocalDate): String = when (date) {
     today -> stringResource(R.string.today)
     today.minusDays(1) -> stringResource(R.string.yesterday)
-    else -> DateTimeFormatter.ofPattern("EEEE d MMMM", currentLocale()).format(date)
+    else -> DateTimeFormatter.ofPattern("EEEE d MMMM").localized(currentLocale()).format(date)
 }
 
 /** اسم الفترة: «نوفمبر ٢٠٢٦» إن بدأت بأول الشهر، وإلا «٢٧ أكتوبر – ٢٦ نوفمبر». */
@@ -46,9 +47,21 @@ fun dayHeader(date: LocalDate, today: LocalDate): String = when (date) {
 fun periodLabel(period: FinancialPeriod): String {
     val locale = currentLocale()
     return if (period.start.dayOfMonth == 1) {
-        DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(period.start)
+        DateTimeFormatter.ofPattern("LLLL yyyy").localized(locale).format(period.start)
     } else {
-        val f = DateTimeFormatter.ofPattern("d MMM", locale)
+        val f = DateTimeFormatter.ofPattern("d MMM").localized(locale)
         stringResource(R.string.period_range, f.format(period.start), f.format(period.lastDay))
     }
 }
+
+/**
+ * يطبّق لغة الواجهة على المنسّق مع أرقامها أيضًا (DecimalStyle)، فتظهر التواريخ
+ * بالأرقام نفسها التي تظهر بها المبالغ بدل خلط «٢٠٢٦» و«2026».
+ */
+fun DateTimeFormatter.localized(locale: Locale): DateTimeFormatter =
+    withLocale(locale).withDecimalStyle(DecimalStyle.of(locale))
+
+/** رقم صحيح بأرقام لغة الواجهة. */
+@Composable
+@ReadOnlyComposable
+fun localNumber(value: Long): String = java.text.NumberFormat.getIntegerInstance(currentLocale()).format(value)

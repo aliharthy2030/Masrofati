@@ -21,8 +21,17 @@ import sa.harithi.masrofati.core.database.ExpenseEntity
 import sa.harithi.masrofati.core.database.LoanDao
 import sa.harithi.masrofati.core.database.LoanEntity
 import sa.harithi.masrofati.core.database.MaintenanceDao
+import sa.harithi.masrofati.core.database.NoteDao
+import sa.harithi.masrofati.core.database.NoteEntity
+import sa.harithi.masrofati.core.database.ObligationDao
+import sa.harithi.masrofati.core.database.ObligationEntity
+import sa.harithi.masrofati.core.database.SYSTEM_KEY_LOANS
+import sa.harithi.masrofati.core.database.SectionDao
+import sa.harithi.masrofati.core.database.SectionEntity
 import sa.harithi.masrofati.core.database.RepaymentEntity
 import sa.harithi.masrofati.core.model.CategoryKind
+import sa.harithi.masrofati.core.model.DEFAULT_LOANS_SECTION_ID
+import sa.harithi.masrofati.core.model.SectionType
 
 /**
  * لأن البيانات على الجهاز فقط: تصدير CSV يفتح في Excel، ونسخة احتياطية JSON
@@ -45,6 +54,10 @@ internal data class BackupFile(
     val expenses: List<ExpenseDto>,
     val loans: List<LoanDto>,
     val repayments: List<RepaymentDto>,
+    // الإصدار 2: الأقسام المرنة (اختيارية لقراءة نسخ الإصدار 1).
+    val sections: List<SectionDto> = emptyList(),
+    val obligations: List<ObligationDto> = emptyList(),
+    val notes: List<NoteDto> = emptyList(),
 )
 
 @Serializable
@@ -72,6 +85,7 @@ internal data class ExpenseDto(
 @Serializable
 internal data class LoanDto(
     val id: Long,
+    val sectionId: Long = DEFAULT_LOANS_SECTION_ID,
     val personName: String,
     val amount: Long,
     val note: String = "",
@@ -89,7 +103,54 @@ internal data class RepaymentDto(
 )
 
 internal const val BACKUP_APP_ID = "masrofati"
-internal const val BACKUP_VERSION = 1
+@Serializable
+internal data class SectionDto(
+    val id: Long,
+    val name: String,
+    val type: String,
+    val iconKey: String,
+    val colorIndex: Int,
+    val sortOrder: Int,
+    val systemKey: String = "",
+)
+
+@Serializable
+internal data class ObligationDto(
+    val id: Long,
+    val sectionId: Long,
+    val title: String,
+    val amount: Long,
+    val dueEpochDay: Long,
+    val isPaid: Boolean,
+    val paidEpochDay: Long? = null,
+    val recurringMonthly: Boolean = false,
+    val note: String = "",
+    val createdAtMillis: Long,
+)
+
+@Serializable
+internal data class NoteDto(
+    val id: Long,
+    val sectionId: Long,
+    val title: String,
+    val body: String,
+    val amount: Long = 0,
+    val updatedAtMillis: Long,
+)
+
+internal const val BACKUP_VERSION = 2
+
+/** نسخ الإصدار 1 لا تحوي أقسامًا: نضيف قسم السلف الأساسي ليبقى كل شيء متسقًا. */
+internal fun BackupFile.withDefaultSection(loansName: String): BackupFile =
+    if (sections.any { it.systemKey == SYSTEM_KEY_LOANS }) {
+        this
+    } else {
+        copy(
+            sections = listOf(
+                SectionDto(DEFAULT_LOANS_SECTION_ID, loansName, SectionType.TRACKING.name, "loan", 1, 0, SYSTEM_KEY_LOANS),
+            ) + sections.filter { it.id != DEFAULT_LOANS_SECTION_ID },
+        )
+    }
 
 /** فحص سلامة النسخة قبل استبدال البيانات: مراجع صحيحة ومبالغ موجبة وتصنيفات النظام موجودة. */
 internal fun BackupFile.isValid(): Boolean {
@@ -103,8 +164,17 @@ internal fun BackupFile.isValid(): Boolean {
         CategoryKind.LOAN.name in kinds && CategoryKind.OTHER.name in kinds &&
         expenses.all { it.categoryId in categoryIds && it.amount in 1..Money.MAX_HALALAS } &&
         loans.all { it.amount in 1..Money.MAX_HALALAS && it.personName.isNotBlank() } &&
-        repayments.all { it.loanId in loanIds && it.amount > 0 }
+        repayments.all { it.loanId in loanIds && it.amount > 0 } &&
+        sectionIds().let { ids ->
+            ids.size == sections.size &&
+                sections.all { sec -> SectionType.entries.any { it.name == sec.type } } &&
+                loans.all { it.sectionId in ids } &&
+                obligations.all { it.sectionId in ids && it.amount in 1..Money.MAX_HALALAS } &&
+                notes.all { it.sectionId in ids }
+        }
 }
+
+private fun BackupFile.sectionIds(): Set<Long> = sections.map { it.id }.toSet()
 
 @Singleton
 class FileBackupRepository @Inject constructor(
@@ -112,6 +182,9 @@ class FileBackupRepository @Inject constructor(
     private val categoryDao: CategoryDao,
     private val expenseDao: ExpenseDao,
     private val loanDao: LoanDao,
+    private val sectionDao: SectionDao,
+    private val obligationDao: ObligationDao,
+    private val noteDao: NoteDao,
     private val maintenanceDao: MaintenanceDao,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) : BackupRepository {
@@ -130,6 +203,7 @@ class FileBackupRepository @Inject constructor(
         val repayments = loanDao.getAllRepayments().groupBy { it.loanId }
         val loanCategory = categories.values.firstOrNull { it.kind == CategoryKind.LOAN.name }?.name
             ?: res.getString(R.string.cat_loans)
+        val sectionNames = sectionDao.getAll().associate { it.id to it.name }
 
         val sb = StringBuilder()
         sb.append(0xFEFF.toChar()) // BOM ليعرض Excel العربية بشكل صحيح
@@ -155,7 +229,7 @@ class FileBackupRepository @Inject constructor(
             val repaid = repayments[l.id].orEmpty().sumOf { it.amount }
             sb.appendCsvRow(
                 LocalDate.ofEpochDay(l.epochDay).toString(),
-                loanCategory,
+                if (l.sectionId == DEFAULT_LOANS_SECTION_ID) loanCategory else sectionNames[l.sectionId] ?: loanCategory,
                 Money.toEditableText(l.amount),
                 l.note,
                 l.personName,
@@ -176,11 +250,21 @@ class FileBackupRepository @Inject constructor(
                 ExpenseDto(it.id, it.amount, it.categoryId, it.note, it.epochDay, it.createdAtMillis)
             },
             loans = loanDao.getAllLoans().map {
-                LoanDto(it.id, it.personName, it.amount, it.note, it.epochDay, it.createdAtMillis)
+                LoanDto(it.id, it.sectionId, it.personName, it.amount, it.note, it.epochDay, it.createdAtMillis)
             },
             repayments = loanDao.getAllRepayments().map {
                 RepaymentDto(it.id, it.loanId, it.amount, it.epochDay, it.createdAtMillis)
             },
+            sections = sectionDao.getAll().map {
+                SectionDto(it.id, it.name, it.type, it.iconKey, it.colorIndex, it.sortOrder, it.systemKey)
+            },
+            obligations = obligationDao.getAll().map {
+                ObligationDto(
+                    it.id, it.sectionId, it.title, it.amount, it.dueEpochDay, it.isPaid,
+                    it.paidEpochDay, it.recurringMonthly, it.note, it.createdAtMillis,
+                )
+            },
+            notes = noteDao.getAll().map { NoteDto(it.id, it.sectionId, it.title, it.body, it.amount, it.updatedAtMillis) },
         )
         writeText(uri, json.encodeToString(BackupFile.serializer(), file))
         file.expenses.size + file.loans.size
@@ -198,7 +282,7 @@ class FileBackupRepository @Inject constructor(
             json.decodeFromString(BackupFile.serializer(), text)
         } catch (e: IllegalArgumentException) {
             throw InvalidBackupException()
-        }
+        }.withDefaultSection(context.getString(R.string.cat_loans))
         if (!file.isValid()) throw InvalidBackupException()
 
         maintenanceDao.replaceAll(
@@ -208,14 +292,24 @@ class FileBackupRepository @Inject constructor(
             expenses = file.expenses.map {
                 ExpenseEntity(it.id, it.amount, it.categoryId, it.note, it.epochDay, it.createdAtMillis)
             },
+            sections = file.sections.map {
+                SectionEntity(it.id, it.name, it.type, it.iconKey, it.colorIndex, it.sortOrder, it.systemKey)
+            },
             loans = file.loans.map {
-                LoanEntity(it.id, it.personName, it.amount, it.note, it.epochDay, it.createdAtMillis)
+                LoanEntity(it.id, it.sectionId, it.personName, it.amount, it.note, it.epochDay, it.createdAtMillis)
             },
             repayments = file.repayments.map {
                 RepaymentEntity(it.id, it.loanId, it.amount, it.epochDay, it.createdAtMillis)
             },
+            obligations = file.obligations.map {
+                ObligationEntity(
+                    it.id, it.sectionId, it.title, it.amount, it.dueEpochDay, it.isPaid,
+                    it.paidEpochDay, it.recurringMonthly, it.note, it.createdAtMillis,
+                )
+            },
+            notes = file.notes.map { NoteEntity(it.id, it.sectionId, it.title, it.body, it.amount, it.updatedAtMillis) },
         )
-        file.expenses.size + file.loans.size
+        file.expenses.size + file.loans.size + file.obligations.size + file.notes.size
     }
 
     private fun writeText(uri: Uri, text: String) {

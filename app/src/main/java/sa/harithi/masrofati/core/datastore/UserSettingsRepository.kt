@@ -27,6 +27,8 @@ data class UserSettings(
     val monthlyBudget: Long = 0L,
     /** آخر تصنيف استُخدم، يُختار تلقائيًا لتسريع الإضافة. */
     val lastCategoryId: Long = 0L,
+    /** اسم نمط الألوان (انظر AppPalette). */
+    val palette: String = "TEAL",
 )
 
 // DataStore للإعدادات غير الحساسة فقط.
@@ -37,6 +39,7 @@ interface SettingsRepository {
     suspend fun setMonthStartDay(day: Int)
     suspend fun setMonthlyBudget(halalas: Long)
     suspend fun setLastCategory(id: Long)
+    suspend fun setPalette(name: String)
 }
 
 @Singleton
@@ -49,6 +52,7 @@ class UserSettingsRepository @Inject constructor(
         val MONTH_START = intPreferencesKey("month_start_day")
         val BUDGET = longPreferencesKey("monthly_budget")
         val LAST_CATEGORY = longPreferencesKey("last_category")
+        val PALETTE = stringPreferencesKey("palette")
     }
 
     override val settings: Flow<UserSettings> = dataStore.data
@@ -63,6 +67,7 @@ class UserSettingsRepository @Inject constructor(
                     .coerceIn(FinancialPeriod.MIN_START_DAY, FinancialPeriod.MAX_START_DAY),
                 monthlyBudget = (prefs[Keys.BUDGET] ?: 0L).coerceAtLeast(0L),
                 lastCategoryId = prefs[Keys.LAST_CATEGORY] ?: 0L,
+                palette = prefs[Keys.PALETTE] ?: "TEAL",
             )
         }
 
@@ -86,5 +91,9 @@ class UserSettingsRepository @Inject constructor(
 
     override suspend fun setLastCategory(id: Long) {
         dataStore.edit { it[Keys.LAST_CATEGORY] = id }
+    }
+
+    override suspend fun setPalette(name: String) {
+        dataStore.edit { it[Keys.PALETTE] = name }
     }
 }

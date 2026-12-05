@@ -1,5 +1,6 @@
 package sa.harithi.masrofati.core.database
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
@@ -7,8 +8,12 @@ import java.time.LocalDate
 import sa.harithi.masrofati.core.model.Category
 import sa.harithi.masrofati.core.model.CategoryKind
 import sa.harithi.masrofati.core.model.Expense
+import sa.harithi.masrofati.core.model.FinanceNote
 import sa.harithi.masrofati.core.model.Loan
+import sa.harithi.masrofati.core.model.Obligation
 import sa.harithi.masrofati.core.model.Repayment
+import sa.harithi.masrofati.core.model.Section
+import sa.harithi.masrofati.core.model.SectionType
 
 // التواريخ تُخزَّن كرقم يوم (epochDay) لتسهيل استعلامات الفترات؛ المبالغ بالهللة.
 
@@ -38,9 +43,11 @@ data class ExpenseEntity(
     val createdAtMillis: Long,
 )
 
-@Entity(tableName = "loans", indices = [Index("epochDay")])
+@Entity(tableName = "loans", indices = [Index("epochDay"), Index("sectionId")])
 data class LoanEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    // القيمة الافتراضية 1 = قسم السلف الأساسي (يطابق ترحيل الإصدار 2).
+    @ColumnInfo(defaultValue = "1") val sectionId: Long = 1,
     val personName: String,
     val amount: Long,
     val note: String,
@@ -109,6 +116,7 @@ fun RepaymentEntity.asDomain() = Repayment(
 
 fun LoanEntity.asDomain(repayments: List<Repayment>) = Loan(
     id = id,
+    sectionId = sectionId,
     personName = personName,
     amount = amount,
     note = note,
@@ -116,3 +124,81 @@ fun LoanEntity.asDomain(repayments: List<Repayment>) = Loan(
     createdAtMillis = createdAtMillis,
     repayments = repayments,
 )
+
+// ───────────── الإصدار 2: الأقسام والالتزامات والملاحظات ─────────────
+
+const val SYSTEM_KEY_LOANS = "loans"
+
+@Entity(tableName = "sections")
+data class SectionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val type: String,
+    val iconKey: String,
+    val colorIndex: Int,
+    val sortOrder: Int,
+    /** "loans" لقسم السلف الأساسي، وفارغ لغيره. */
+    val systemKey: String,
+)
+
+@Entity(tableName = "obligations", indices = [Index("sectionId"), Index("dueEpochDay")])
+data class ObligationEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sectionId: Long,
+    val title: String,
+    val amount: Long,
+    val dueEpochDay: Long,
+    val isPaid: Boolean,
+    val paidEpochDay: Long?,
+    val recurringMonthly: Boolean,
+    val note: String,
+    val createdAtMillis: Long,
+)
+
+@Entity(tableName = "notes", indices = [Index("sectionId")])
+data class NoteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sectionId: Long,
+    val title: String,
+    val body: String,
+    val amount: Long,
+    val updatedAtMillis: Long,
+)
+
+fun SectionEntity.asDomain() = Section(
+    id = id,
+    name = name,
+    type = runCatching { SectionType.valueOf(type) }.getOrDefault(SectionType.NOTES),
+    iconKey = iconKey,
+    colorIndex = colorIndex,
+    sortOrder = sortOrder,
+    isLoans = systemKey == SYSTEM_KEY_LOANS,
+)
+
+fun ObligationEntity.asDomain() = Obligation(
+    id = id,
+    sectionId = sectionId,
+    title = title,
+    amount = amount,
+    dueDate = LocalDate.ofEpochDay(dueEpochDay),
+    isPaid = isPaid,
+    paidDate = paidEpochDay?.let(LocalDate::ofEpochDay),
+    recurringMonthly = recurringMonthly,
+    note = note,
+    createdAtMillis = createdAtMillis,
+)
+
+fun Obligation.asEntity() = ObligationEntity(
+    id = id,
+    sectionId = sectionId,
+    title = title.trim(),
+    amount = amount,
+    dueEpochDay = dueDate.toEpochDay(),
+    isPaid = isPaid,
+    paidEpochDay = paidDate?.toEpochDay(),
+    recurringMonthly = recurringMonthly,
+    note = note.trim(),
+    createdAtMillis = createdAtMillis,
+)
+
+fun NoteEntity.asDomain() = FinanceNote(id, sectionId, title, body, amount, updatedAtMillis)

@@ -52,9 +52,9 @@ class PureLogicTest {
     fun peopleSummaryIgnoresSettledLoans() {
         val d = LocalDate.of(2026, 11, 1)
         val loans = listOf(
-            Loan(1, "أحمد", 1000, "", d, 0, emptyList()),
-            Loan(2, "أحمد ", 500, "", d, 0, listOf(Repayment(1, 2, 200, d, 0))),
-            Loan(3, "سالم", 300, "", d, 0, listOf(Repayment(2, 3, 300, d, 0))),
+            Loan(1, 1, "أحمد", 1000, "", d, 0, emptyList()),
+            Loan(2, 1, "أحمد ", 500, "", d, 0, listOf(Repayment(1, 2, 200, d, 0))),
+            Loan(3, 1, "سالم", 300, "", d, 0, listOf(Repayment(2, 3, 300, d, 0))),
         )
         val people = summarizePeople(loans)
         assertEquals(1, people.size)

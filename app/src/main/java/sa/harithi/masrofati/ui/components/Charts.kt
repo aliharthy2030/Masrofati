@@ -42,7 +42,7 @@ fun DonutChart(
 ) {
     val progress = remember(slices) { Animatable(0f) }
     LaunchedEffect(slices) { progress.animateTo(1f, tween(durationMillis = 600)) }
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
 
     Box(
         modifier.size(size).semantics { contentDescription = description },
@@ -91,7 +91,7 @@ fun DailyBarChart(
 ) {
     val barColor = MaterialTheme.colorScheme.primary
     val highlight = MaterialTheme.colorScheme.tertiary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
     val progress = remember(values) { Animatable(0f) }
     LaunchedEffect(values) { progress.animateTo(1f, tween(durationMillis = 500)) }
 

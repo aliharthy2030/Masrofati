@@ -14,12 +14,19 @@ import sa.harithi.masrofati.core.database.LoanEntity
 import sa.harithi.masrofati.core.database.MaintenanceDao
 import sa.harithi.masrofati.core.database.RepaymentEntity
 import sa.harithi.masrofati.core.database.asDomain
+import sa.harithi.masrofati.core.model.DEFAULT_LOANS_SECTION_ID
 import sa.harithi.masrofati.core.model.Loan
 
 interface LoanRepository {
     /** كل السلف مع دفعات استردادها، الأحدث أولًا. */
     val loans: Flow<List<Loan>>
-    suspend fun addLoan(personName: String, amount: Long, note: String, date: LocalDate): Result<Long>
+    suspend fun addLoan(
+        personName: String,
+        amount: Long,
+        note: String,
+        date: LocalDate,
+        sectionId: Long = DEFAULT_LOANS_SECTION_ID,
+    ): Result<Long>
 
     /** يسجّل مبلغًا مستردًا؛ يُرفض إن تجاوز المتبقي. */
     suspend fun addRepayment(loanId: Long, amount: Long, date: LocalDate): Result<Long>
@@ -43,11 +50,18 @@ class OfflineLoanRepository @Inject constructor(
             loans.map { it.asDomain(byLoan[it.id].orEmpty()) }
         }
 
-    override suspend fun addLoan(personName: String, amount: Long, note: String, date: LocalDate): Result<Long> =
+    override suspend fun addLoan(
+        personName: String,
+        amount: Long,
+        note: String,
+        date: LocalDate,
+        sectionId: Long,
+    ): Result<Long> =
         ioResult(io) {
             require(amount > 0L && personName.isNotBlank())
             dao.insertLoan(
                 LoanEntity(
+                    sectionId = sectionId,
                     personName = personName.trim(),
                     amount = amount,
                     note = note.trim(),

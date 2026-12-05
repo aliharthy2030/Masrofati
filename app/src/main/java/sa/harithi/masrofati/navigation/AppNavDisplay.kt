@@ -9,6 +9,7 @@ import androidx.navigation3.ui.NavDisplay
 import sa.harithi.masrofati.feature.add.AddExpenseScreen
 import sa.harithi.masrofati.feature.categories.CategoriesScreen
 import sa.harithi.masrofati.feature.loans.LoanDetailScreen
+import sa.harithi.masrofati.feature.sections.SectionDetailScreen
 import sa.harithi.masrofati.feature.settings.SettingsScreen
 
 @Composable
@@ -28,10 +29,10 @@ fun AppNavDisplay() {
             entry<MainRoute> {
                 MainScreen(
                     onAddExpense = { backStack.add(AddExpenseRoute()) },
-                    onAddLoan = { backStack.add(AddExpenseRoute(startAsLoan = true)) },
                     onEditExpense = { id -> backStack.add(AddExpenseRoute(expenseId = id)) },
                     onOpenLoan = { id -> backStack.add(LoanDetailRoute(id)) },
                     onOpenSettings = { backStack.add(SettingsRoute) },
+                    onOpenSection = { id -> backStack.add(SectionDetailRoute(id)) },
                 )
             }
             entry<AddExpenseRoute> { route ->
@@ -43,6 +44,13 @@ fun AppNavDisplay() {
             }
             entry<LoanDetailRoute> { route ->
                 LoanDetailScreen(loanId = route.loanId, onBack = back)
+            }
+            entry<SectionDetailRoute> { route ->
+                SectionDetailScreen(
+                    sectionId = route.sectionId,
+                    onBack = back,
+                    onOpenLoan = { id -> backStack.add(LoanDetailRoute(id)) },
+                )
             }
             entry<SettingsRoute> {
                 SettingsScreen(onBack = back, onOpenCategories = { backStack.add(CategoriesRoute) })
