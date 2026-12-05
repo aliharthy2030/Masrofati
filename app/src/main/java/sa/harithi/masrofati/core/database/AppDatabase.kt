@@ -36,7 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
  * يجب أن تطابق جمل الإنشاء ما يولّده Room حرفيًا (الأعمدة والفهارس والقيم الافتراضية).
  */
 class Migration1To2(private val loansSectionName: String) : Migration(1, 2) {
-    override fun migrate(connection: SQLiteConnection) {
+    override suspend fun migrate(connection: SQLiteConnection) {
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS `sections` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                 "`name` TEXT NOT NULL, `type` TEXT NOT NULL, `iconKey` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL, " +
