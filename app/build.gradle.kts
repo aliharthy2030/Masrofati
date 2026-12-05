@@ -37,6 +37,14 @@ android {
     }
 
     signingConfigs {
+        // مفتاح تجربة ثابت في المستودع: بدونه تُوقَّع كل نسخة على CI بمفتاح عشوائي جديد
+        // فيرفض الجوال تثبيتها فوق السابقة («التطبيق ليس مثبتًا»).
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (releaseStoreFile != null) {
             create("release") {
                 storeFile = file(releaseStoreFile)
@@ -50,6 +58,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            signingConfig = signingConfigs.getByName("debug")
         }
         release {
             isMinifyEnabled = true

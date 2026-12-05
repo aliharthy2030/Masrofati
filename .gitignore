@@ -14,3 +14,5 @@
 *.keystore
 keystore.properties
 google-services.json
+# استثناء: مفتاح التجربة الثابت (ليس سرًّا) ليبقى توقيع نسخ التجربة واحدًا فتعمل الترقية
+!app/debug.keystore
