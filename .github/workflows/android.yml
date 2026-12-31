@@ -5,8 +5,6 @@ name: Android build
 on:
   push:
     branches: [ main ]
-    # وسم مثل v1.1.0 ينشر إصدارًا عامًا فيه ملف APK (رابط التنزيل الثابت ورمز QR يشيران إليه).
-    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
 
@@ -49,19 +47,24 @@ jobs:
       - name: Lint, unit tests, debug APK
         run: ./gradlew lintDebug testDebugUnitTest assembleDebug --stacktrace
 
-      # عند الوسم فقط: إصدار عام باسم ثابت للملف، فيبقى الرابط
+      # النشر: رسالة الرفع التي تحوي [release] تنشئ إصدارًا عامًا (أو تحدّثه) باسم ملف ثابت،
+      # فيبقى الرابط التالي صالحًا لكل نسخة جديدة دون تغيير رمز QR:
       # https://github.com/aliharthy2030/Masrofati/releases/latest/download/Masrofati.apk
-      # صالحًا لكل نسخة جديدة دون تغيير رمز QR.
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          TAG="v$VERSION"
           cp app/build/outputs/apk/debug/app-debug.apk Masrofati.apk
-          gh release create "$GITHUB_REF_NAME" Masrofati.apk \
-            --title "مصروفاتي $GITHUB_REF_NAME" \
-            --notes-file docs/RELEASE_NOTES.md \
-            --latest
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Masrofati.apk --clobber
+            gh release edit "$TAG" --notes-file docs/RELEASE_NOTES.md --latest
+          else
+            gh release create "$TAG" Masrofati.apk --target "$GITHUB_SHA" \
+              --title "مصروفاتي $VERSION" --notes-file docs/RELEASE_NOTES.md --latest
+          fi
 
       - name: Decode signing key
         id: signing
